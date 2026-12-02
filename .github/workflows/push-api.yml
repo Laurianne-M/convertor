@@ -12,7 +12,7 @@ env:
   FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
 
 jobs:
-  test:
+  test-and-deploy:
     runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v4
@@ -32,42 +32,6 @@ jobs:
     - name: Production build
       run: make -C src/api predeploy
 
-    - name: Upload production build
-      uses: actions/upload-artifact@v4
-      with:
-        name: api-lib
-        path: src/api/lib
-        retention-days: 1
-
-  # Required status check job for API branch protection
-  status-check:
-    runs-on: ubuntu-24.04
-    needs: [test]
-    if: always()
-    steps:
-      - uses: actions/checkout@v4
-      - name: Evaluate Status
-        run: .github/scripts/evaluate-workflow-status.sh "${{ join(needs.*.result, ' ') }}"
-
-  deploy:
-    runs-on: ubuntu-24.04
-    needs: [status-check]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: 24
-
-    - name: Download production build
-      uses: actions/download-artifact@v4
-      with:
-        name: api-lib
-        path: src/api/lib
-
-    # TODO - https://github.com/Laurianne-M/convertor/issues/229
-    - name: Install dependencies
-      run: make -C src/api install
-
     - name: Deploy Firebase Functions
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       run: make -C src/api deploy
