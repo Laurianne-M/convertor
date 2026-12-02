@@ -5,7 +5,7 @@ E2E_REPORT_HOST ?= 0.0.0.0
 E2E_REPORT_PORT ?= 9323	
 
 BUILD_MODE ?= prod
-ENV_FILE = ./.env
+ENV_FILE = ./.env.$(BUILD_MODE)
 
 generate-env:
 	rm -f $(ENV_FILE)
