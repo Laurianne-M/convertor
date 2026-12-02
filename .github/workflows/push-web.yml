@@ -52,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Evaluate Status
-        run:  .github/scripts/evaluate-workflow-status.sh "${{ join(needs.*.result, ' ') }}"
+        run:  src/shared/scripts/evaluate-workflow-status.sh "${{ join(needs.*.result, ' ') }}"
 
   deployment:
     runs-on: ubuntu-24.04
