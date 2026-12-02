@@ -65,8 +65,9 @@ jobs:
         name: api-lib
         path: src/api/lib
 
+    # TODO - https://github.com/Laurianne-M/convertor/issues/229
     - name: Install dependencies
-      run: make -C src/api install-firebase
+      run: make -C src/api install
 
     - name: Deploy Firebase Functions
       run: make -C src/api deploy
