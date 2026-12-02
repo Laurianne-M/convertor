@@ -5,11 +5,16 @@ E2E_REPORT_HOST ?= 0.0.0.0
 E2E_REPORT_PORT ?= 9323	
 
 BUILD_MODE ?= prod
-ENV_FILE = ./.env.$(BUILD_MODE)
+ENV_FILE = ./.env
 
-validate-env:
+generate-env:
+	rm -f $(ENV_FILE)
+	echo "VITE_API_URL=$(VITE_API_URL)" >> $(ENV_FILE)
+	echo "VITE_EXCHANGE_RATES_API_KEY=$(VITE_EXCHANGE_RATES_API_KEY)" >> $(ENV_FILE)
+
+validate-env: generate-env
 	npx tsx --env-file=$(ENV_FILE) ../shared/scripts/validate-env.ts path=$(ENV_FILE) VITE_API_URL=url VITE_EXCHANGE_RATES_API_KEY=string
-
+	
 lint:
 	npx eslint .
 
