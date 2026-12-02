@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ main ]
 
+env:
+  VITE_EXCHANGE_RATES_API_KEY: ${{ secrets.VITE_EXCHANGE_RATES_API_KEY }}
+  VITE_API_URL: ${{ secrets.VITE_API_URL }}
+
 jobs:
   test:
     runs-on: ubuntu-24.04
