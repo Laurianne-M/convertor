@@ -8,9 +8,10 @@ BUILD_MODE ?= prod
 ENV_FILE = ./.env.$(BUILD_MODE)
 
 generate-env:
-	rm -f $(ENV_FILE)
-	echo "VITE_API_URL=$(VITE_API_URL)" >> $(ENV_FILE)
-	echo "VITE_EXCHANGE_RATES_API_KEY=$(VITE_EXCHANGE_RATES_API_KEY)" >> $(ENV_FILE)
+	@if [ "$(BUILD_MODE)" = "prod" ] && [ ! -f "$(ENV_FILE)" ]; then \
+		printf 'VITE_API_URL="%s"\n' "$(VITE_API_URL)" > "$(ENV_FILE)"; \
+		printf 'VITE_EXCHANGE_RATES_API_KEY="%s"\n' "$(VITE_EXCHANGE_RATES_API_KEY)" >> "$(ENV_FILE)"; \
+	fi
 
 validate-env: generate-env
 	npx tsx --env-file=$(ENV_FILE) ../shared/scripts/validate-env.ts path=$(ENV_FILE) VITE_API_URL=url VITE_EXCHANGE_RATES_API_KEY=string
@@ -30,20 +31,20 @@ serve: build
 serve-e2e: BUILD_MODE = test
 serve-e2e: serve
 
-test-unit: BUILD_MODE = test
-test-unit: validate-env
+test-unit: 
+	$(MAKE) BUILD_MODE=test validate-env
 	npx vitest
 
-test-ui: BUILD_MODE = test
-test-ui: validate-env
+test-ui: 
+	$(MAKE) BUILD_MODE=test validate-env
 	npx vitest --ui
 
-test-coverage: BUILD_MODE = test
-test-coverage: validate-env
+test-coverage:
+	$(MAKE) BUILD_MODE=test validate-env
 	npx vitest run --coverage
 
-test-e2e: BUILD_MODE = test
-test-e2e: validate-env
+test-e2e:
+	$(MAKE) BUILD_MODE=test validate-env
 	npx playwright test
 
 report-e2e:
