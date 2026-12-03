@@ -8,10 +8,9 @@ BUILD_MODE ?= prod
 ENV_FILE = ./.env.$(BUILD_MODE)
 
 generate-env:
-	@if [ "$(BUILD_MODE)" = "prod" ] && [ ! -f "$(ENV_FILE)" ]; then \
-		printf 'VITE_API_URL="%s"\n' "$(VITE_API_URL)" > "$(ENV_FILE)"; \
-		printf 'VITE_EXCHANGE_RATES_API_KEY="%s"\n' "$(VITE_EXCHANGE_RATES_API_KEY)" >> "$(ENV_FILE)"; \
-	fi
+	@BUILD_MODE="$(BUILD_MODE)" ENV_FILE="$(ENV_FILE)" \
+		VITE_API_URL="$(VITE_API_URL)" VITE_EXCHANGE_RATES_API_KEY="$(VITE_EXCHANGE_RATES_API_KEY)" \
+		../shared/scripts/generate-env.sh
 
 validate-env: generate-env
 	npx tsx --env-file=$(ENV_FILE) ../shared/scripts/validate-env.ts path=$(ENV_FILE) VITE_API_URL=url VITE_EXCHANGE_RATES_API_KEY=string
