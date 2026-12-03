@@ -11,7 +11,7 @@ import type { LoggerService } from "../Logger/LoggerService";
 import type { EnvironmentServiceImpl } from "../Environment/EnvironmentServiceImpl";
 
 interface ExchangeRateServiceImplDependencies {
-  env: EnvironmentServiceImpl;
+  environment: EnvironmentServiceImpl;
   timeProvider: TimeProviderServiceImpl
   storage: StorageService
   fetch: (url: string) => Promise<Response>
@@ -54,7 +54,7 @@ export class ExchangeRateServiceImp implements ExchangeRateService {
     if (!data || this.areDataOutdated(data && data.receivedAt)) {
        this.dependencies.logger.debug('fetching from API...');
       try {
-        const url = this.dependencies.env.getExchangeRatesURL();
+        const url = this.dependencies.environment.getExchangeRatesURL();
         const res = await this.dependencies.fetch.call(window, url);
         const jsonData = await res.json();
 

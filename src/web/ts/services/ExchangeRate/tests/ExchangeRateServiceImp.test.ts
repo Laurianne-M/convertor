@@ -28,7 +28,7 @@ const errorFetch = new FakeErrorFetch();
 
 const localStorage = new StorageServiceFake();
 const fakeLogger = new LoggerServiceFake();
-const fakeEnv = new EnvironmentServiceFake();
+const fakeEnvironment = new EnvironmentServiceFake();
 
 describe('exchangeRateService', () => {
   let exchangeRateService: ExchangeRateServiceImpl;
@@ -47,7 +47,7 @@ describe('exchangeRateService', () => {
       timeProvider: fakeTimeProvider,
       storage: localStorage,
       logger: fakeLogger,
-      env: fakeEnv,
+      environment: fakeEnvironment,
     });
     localStorage.clear();
   });
@@ -110,7 +110,7 @@ describe('exchangeRateService', () => {
     timeProvider: fakeTimeProvider,
     storage: localStorage,
     logger: fakeLogger,
-    env: fakeEnv,
+    environment: fakeEnvironment,
   });
 
   const result = await exchangeRateService.loadRates();
@@ -128,7 +128,7 @@ describe('exchangeRateService', () => {
       timeProvider: fakeTimeProvider,
       storage: localStorage,
       logger: fakeLogger,
-      env: fakeEnv
+      environment: fakeEnvironment
     })
 
     // When: The user loads the exchange rates
@@ -147,7 +147,7 @@ describe('exchangeRateService', () => {
       timeProvider: fakeTimeProvider,
       storage: localStorage,
       logger: fakeLogger,
-      env: fakeEnv,
+      environment: fakeEnvironment,
     });
 
     const response = await exchangeRateService.loadRates();

@@ -26,7 +26,7 @@ export class ServiceContainerImpl implements ServiceContainer {
       timeProvider: this.timeProvider,
       storage: this.storage,
       logger: this.logger,
-      env: this.environment
+      environment: this.environment
     });
     this.dom = new DOMServiceImpl;
     this.localization = new LocalizationServiceImpl();
