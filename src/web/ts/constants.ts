@@ -83,7 +83,7 @@ export class AppConstants {
   };
 
   static readonly NAVBAR_ERROR = "an error occured while charging the navbar";
-
+  // TODO - https://github.com/Laurianne-M/convertor/issues/234
   static readonly API = {
     baseURL: 'https://api.exchangeratesapi.io/v1/latest',
     apiKey: import.meta.env.VITE_EXCHANGE_RATES_API_KEY
