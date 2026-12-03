@@ -8,8 +8,10 @@ import type { TimeProviderServiceImpl } from "../TimeProvider/TImeProviderServic
 import { AppConstants } from "../../constants.js"
 import type { StorageService } from "../Storage/StorageService";
 import type { LoggerService } from "../Logger/LoggerService";
+import type { EnvironmentServiceImpl } from "../Environment/EnvironmentServiceImpl";
 
 interface ExchangeRateServiceImplDependencies {
+  env: EnvironmentServiceImpl;
   timeProvider: TimeProviderServiceImpl
   storage: StorageService
   fetch: (url: string) => Promise<Response>
@@ -52,13 +54,8 @@ export class ExchangeRateServiceImp implements ExchangeRateService {
     if (!data || this.areDataOutdated(data && data.receivedAt)) {
        this.dependencies.logger.debug('fetching from API...');
       try {
-        const params = {
-          access_key: AppConstants.API.apiKey,
-        };
-
-        const queryString = new URLSearchParams(params).toString();
-        const urlWithParams = `${AppConstants.API.baseURL}?${queryString}`;
-        const res = await this.dependencies.fetch.call(window, urlWithParams);
+        const url = this.dependencies.env.getExchangeRatesURL();
+        const res = await this.dependencies.fetch.call(window, url);
         const jsonData = await res.json();
 
         if (!jsonData.rates) { // API returned an error
