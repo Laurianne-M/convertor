@@ -19,7 +19,7 @@ generate_env_file() {
 
 main() {
   local BUILD_MODE="${1:?[generate-env] Missing BUILD_MODE argument (\$1)}"
-  local ENV_FILE="${2:?[generate-env] Missing ENV_FILE argument (\$2)}"
+  local ENV_FILE="./.env.${BUILD_MODE}"
 
   echo "[generate-env] Checking build mode : ${BUILD_MODE} (target file: ${ENV_FILE})"
 
