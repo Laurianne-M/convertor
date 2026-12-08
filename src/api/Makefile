@@ -42,8 +42,6 @@ start: build
 
 install:
 	npm ci
-
-install-firebase:
 	npm install -g firebase-tools
 
 test: BUILD_MODE = test
