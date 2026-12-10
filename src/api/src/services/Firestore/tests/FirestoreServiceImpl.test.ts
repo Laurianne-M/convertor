@@ -13,6 +13,9 @@ describe("FirestoreServiceImpl", () => {
   const collectionRef = {
     doc: vi.fn(() => documentRef),
     add: vi.fn(),
+    orderBy: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(),
+    get: vi.fn(),
   };
   const firestore = {
     collection: vi.fn(() => collectionRef),
@@ -63,6 +66,21 @@ describe("FirestoreServiceImpl", () => {
 
     await expect(service.read("dailyRates", "missing"))
       .resolves.toBeUndefined();
+  });
+
+  test("queries a collection using the supplied query builder", async () => {
+    collectionRef.get.mockResolvedValue({
+      docs: [{data: () => documentData}],
+    });
+
+    await expect(service.query("exchangeRates", (collection) => collection
+      .orderBy("date", "desc")
+      .limit(1))).resolves.toEqual([documentData]);
+
+    expect(firestore.collection).toHaveBeenCalledWith("exchangeRates");
+    expect(collectionRef.orderBy).toHaveBeenCalledWith("date", "desc");
+    expect(collectionRef.limit).toHaveBeenCalledWith(1);
+    expect(collectionRef.get).toHaveBeenCalledOnce();
   });
 
   test("updates a document by collection and ID", async () => {
