@@ -10,13 +10,22 @@ describe("Firestore-backed exchange-rate routes", () => {
   const orderBy = vi.fn().mockReturnThis();
   const limit = vi.fn().mockReturnThis();
   const collection = {orderBy, limit};
+  const storedRates = [
+    TestData.responses.successOlder,
+    TestData.responses.successNewer,
+  ];
 
   beforeEach(() => {
     vi.clearAllMocks();
     read.mockResolvedValue(TestData.responses.success);
     query.mockImplementation((_collectionName, buildQuery) => {
       buildQuery(collection);
-      return Promise.resolve([TestData.responses.success]);
+      return Promise.resolve(
+        storedRates
+          .slice()
+          .sort((left, right) => right.date.localeCompare(left.date))
+          .slice(0, 1)
+      );
     });
     routes.locals.firestoreService = {read, query};
   });
@@ -42,7 +51,7 @@ describe("Firestore-backed exchange-rate routes", () => {
     const response = await request(routes).get("/v2/latest");
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual(TestData.responses.success);
+    expect(response.body).toEqual(TestData.responses.successNewer);
     expect(query).toHaveBeenCalledWith(
       "exchangeRates",
       expect.any(Function)
@@ -64,6 +73,7 @@ describe("Firestore-backed exchange-rate routes", () => {
 
   test("returns 404 when no rates exist for the requested date", async () => {
     read.mockResolvedValue(undefined);
+    query.mockResolvedValue([]);
 
     const response = await request(routes).get("/v2/daily/2026-08-19");
 
@@ -73,6 +83,23 @@ describe("Firestore-backed exchange-rate routes", () => {
       error: "Exchange rates not found for 2026-08-19",
     });
   });
+
+  test(
+    "returns the latest rates when the requested date is missing",
+    async () => {
+      read.mockResolvedValue(undefined);
+
+      const response = await request(routes).get("/v2/daily/2026-08-21");
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(TestData.responses.successNewer);
+      expect(read).toHaveBeenCalledWith("exchangeRates", "2026-08-21");
+      expect(query).toHaveBeenCalledWith(
+        "exchangeRates",
+        expect.any(Function)
+      );
+    }
+  );
 
   test("returns 404 when there are no exchange rates", async () => {
     query.mockResolvedValue([]);

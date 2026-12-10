@@ -5,7 +5,7 @@ import {EXCHANGE_RATES_COLLECTION} from
 import type FirestoreService from "../services/Firestore/FirestoreService.js";
 
 /**
- * Returns exchange rates for the requested date, or the latest rates.
+ * Returns exchange rates for the requested date, falling back to latest rates.
  * @param {Request} req The Express request.
  * @param {Response} res The Express response.
  * @param {NextFunction} next The Express error handler.
@@ -19,14 +19,16 @@ const dailyExchangeRates = (
   const date = typeof requestedDate === "string" ? requestedDate : undefined;
   const firestoreService: FirestoreService = req.app.locals.firestoreService;
 
+  const getLatestRates = () => firestoreService.query(
+    EXCHANGE_RATES_COLLECTION,
+    (collection) => collection
+      .orderBy(FieldPath.documentId(), "desc")
+      .limit(1)
+  ).then((documents) => documents[0]);
   const rates = date === undefined ?
-    firestoreService.query(
-      EXCHANGE_RATES_COLLECTION,
-      (collection) => collection
-        .orderBy(FieldPath.documentId(), "desc")
-        .limit(1)
-    ).then((documents) => documents[0]) :
-    firestoreService.read(EXCHANGE_RATES_COLLECTION, date);
+    getLatestRates() :
+    firestoreService.read(EXCHANGE_RATES_COLLECTION, date)
+      .then((data) => data ?? getLatestRates());
 
   rates.then((data) => {
     if (data === undefined) {
