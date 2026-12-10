@@ -9,6 +9,7 @@ on:
 env:
   VITE_EXCHANGE_RATES_API_KEY: ${{ secrets.VITE_EXCHANGE_RATES_API_KEY }}
   VITE_API_URL: ${{ secrets.VITE_API_URL }}
+  FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
 
 jobs:
   test:
@@ -35,46 +36,8 @@ jobs:
       run: make -C src/web test-unit
 
     - name: Production build
-      run: make -C src/web build
-  
-    - name: Upload production build
-      uses: actions/upload-artifact@v4
-      with:
-        name: production-build
-        path: src/web/build
-        retention-days: 1
+      run: make -C src/web predeploy
 
-  status-check:
-    runs-on: ubuntu-24.04
-    needs: [test]
-    if: always()
-    steps:
-      - uses: actions/checkout@v4
-      - name: Evaluate Status
-        run:  src/shared/scripts/evaluate-workflow-status.sh "${{ join(needs.*.result, ' ') }}"
-
-  deployment:
-    runs-on: ubuntu-24.04
-    needs: [status-check]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    steps:
-      - name: Clone repository for production build
-        uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Download production build
-        uses: actions/download-artifact@v4
-        with:
-          name: production-build
-          path: src/web/build
-
-      - name: Install Firebase
-        run: make -C src/web install-firebase
-
-      - name: Deploy Firebase Hosting
-        run: make -C src/web deploy
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+    - name: Deploy Firebase Hosting
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: make -C src/web deploy
