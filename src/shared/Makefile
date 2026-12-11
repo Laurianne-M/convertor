@@ -1,9 +1,12 @@
-.PHONY: test-unit
+.PHONY: build test-unit
 
 install:
-	npm ci
+	cd .. && npm ci --workspace=@convertor/shared
 
-test-unit: 
+build:
+	npm run build
+
+test-unit: build
 	npx vitest
 
 evaluate-workflow-status:

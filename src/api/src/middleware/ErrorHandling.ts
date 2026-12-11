@@ -1,7 +1,7 @@
 import type {Request, Response, NextFunction} from "express";
-import {DefaultInfoMessages} from "../models/testing/TestData.js";
 import {ExchangeRateErrorType} from "../models/ExchangeRateErrorType.js";
 import {HTTPStatusCode} from "../models/HTTP.js";
+import {DefaultInfoMessages} from "../models/DefaultInfoMessages.js";
 
 /**
  * Global catch-all error handling middleware.

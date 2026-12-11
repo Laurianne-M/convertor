@@ -1,4 +1,4 @@
-.PHONY: build
+.PHONY: build build-shared
 
 BUILD_MODE ?= prod
 ENV_FILE = ./.env
@@ -28,10 +28,10 @@ validate-env: validate-env-v1 validate-env-v2
 lint:
 	npx eslint --ext .js,.ts .
 
-build: validate-env
+build: validate-env build-shared
 	npx tsc
 
-build-watch: validate-env
+build-watch: validate-env build-shared
 	npx tsc --watch
 
 serve: build
@@ -41,12 +41,15 @@ start: build
 	npx firebase functions:shell
 
 install:
-	npm ci
+	cd .. && npm ci --workspace=functions --workspace=@convertor/shared
 	npm install -g firebase-tools
 
 test: BUILD_MODE = test
-test: validate-env
+test: validate-env build-shared
 	npx vitest
+
+build-shared:
+	cd .. && npm run build --workspace=@convertor/shared
 
 predeploy: lint build
 

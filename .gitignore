@@ -30,3 +30,6 @@ firebase-debug.*.log*
 
 # API
 dist
+
+# Shared package build output
+src/shared/lib

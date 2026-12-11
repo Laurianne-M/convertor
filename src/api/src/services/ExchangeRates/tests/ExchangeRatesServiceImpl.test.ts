@@ -1,5 +1,5 @@
 import {describe, expect, test, vi} from "vitest";
-import {TestData} from "../../../models/testing/TestData.js";
+import {TestData} from "@convertor/shared/model/testing/TestData.js";
 import ExchangeRatesServiceImpl from "../ExchangeRatesServiceImpl.js";
 import type {ExchangeRateSuccessResponse} from
   "../../../models/ExchangeRateSuccessResponse.js";

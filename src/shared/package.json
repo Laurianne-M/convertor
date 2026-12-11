@@ -1,4 +1,21 @@
 {
+  "name": "@convertor/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./model/testing/TestData.js": {
+      "types": "./lib/model/testing/TestData.d.ts",
+      "import": "./lib/model/testing/TestData.js"
+    },
+    "./model/testing/TestResponses.js": {
+      "types": "./lib/model/testing/TestResponses.d.ts",
+      "import": "./lib/model/testing/TestResponses.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
