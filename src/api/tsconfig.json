@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "typeRoots": [
-      "./node_module/@types",
+      "./node_modules/@types",
       "./src/types"
     ],
     "module": "NodeNext",
