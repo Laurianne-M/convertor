@@ -1,3 +1,6 @@
+import {type CollectionReference, type Query} from
+  "firebase-admin/firestore";
+
 /**
  * Firestore collection operations.
  */
@@ -25,6 +28,18 @@ interface FirestoreService {
     collectionName: string,
     documentId: string
   ): Promise<T | undefined>;
+
+  /**
+   * Reads documents matching a query built from a collection.
+   * @param {string} collectionName The collection to query.
+   * @param {(collection: CollectionReference) => Query} buildQuery
+   * A function that builds the query.
+   * @return {Promise<T[]>} The matching document data.
+   */
+  query<T extends object>(
+    collectionName: string,
+    buildQuery: (collection: CollectionReference) => Query
+  ): Promise<T[]>;
 
   /**
    * Updates a document by ID.
