@@ -9,6 +9,8 @@ on:
 jobs:
   test-and-deploy:
     runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/vscode/devcontainers/javascript-node:24
     env:
       EXCHANGE_RATES_API_KEY: ${{ secrets.VITE_EXCHANGE_RATES_API_KEY }}
       EXCHANGE_RATES_API_URL: ${{ secrets.VITE_API_URL }}
@@ -18,17 +20,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
       - name: Install dependencies
-        run: npm ci --prefix src
-        
-      - name: Build shared package
-        run: make -C src/shared build
-
-      - name: Install Playwright browsers and dependencies
-        run: make -C src/web install-e2e
+        run: make -C src install
 
       - parallel:
           - name: API unit tests
@@ -48,17 +41,12 @@ jobs:
             run: make -C src/shared test-unit
 
       - parallel:
-          - name: Build API for production
+          - name: Build API
             run: make -C src/api build
 
-          - name: Build web for production
+          - name: Build web
             run: make -C src/web predeploy
 
-      - parallel:
-          - name: Deploy Firebase Functions
-            if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-            run: make -C src/api deploy
-
-          - name: Deploy Web
-            if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-            run: make -C src/web deploy
+      - name: Deploy
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: make -C src deploy

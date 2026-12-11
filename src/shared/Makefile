@@ -1,7 +1,7 @@
-.PHONY: build test-unit
+.PHONY: build test-unit install
 
 install:
-	cd .. && npm ci --workspace=@convertor/shared
+	$(MAKE) -C .. install
 
 build:
 	npm run build

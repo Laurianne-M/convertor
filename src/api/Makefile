@@ -1,4 +1,4 @@
-.PHONY: build build-shared
+.PHONY: build build-shared install
 
 BUILD_MODE ?= prod
 ENV_FILE = ./.env
@@ -41,8 +41,7 @@ start: build
 	npx firebase functions:shell
 
 install:
-	cd .. && npm ci --workspace=functions --workspace=@convertor/shared
-	npm install -g firebase-tools
+	$(MAKE) -C .. install
 
 test: BUILD_MODE = test
 test: validate-env build-shared
@@ -52,13 +51,6 @@ build-shared:
 	cd .. && npm run build --workspace=@convertor/shared
 
 predeploy: lint build
-
-deploy:
-	@if [ -z "$(FIREBASE_TOKEN)" ]; then \
-		echo "Error: FIREBASE_TOKEN is not set."; \
-		exit 1; \
-	fi
-	FIREBASE_TOKEN=$(FIREBASE_TOKEN) npx firebase deploy --only functions,firestore
 
 logs:
 	npx firebase functions:log

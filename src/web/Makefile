@@ -1,4 +1,4 @@
-.PHONY: build install-tools
+.PHONY: build install install-e2e
 
 SERVE_PORT ?= 5174
 E2E_REPORT_HOST ?= 0.0.0.0
@@ -52,24 +52,6 @@ install-e2e:
 	npx playwright install chromium webkit
 
 install:
-	cd .. && npm ci --workspace=web --workspace=@convertor/shared
-	cd .. && npm run build --workspace=@convertor/shared
-	$(MAKE) install-tools
-
-install-tools:
-	npm install -g firebase-tools
-	@if [ "$$GITHUB_ACTIONS" != "true" ]; then \
-		npx playwright install-deps; \
-	else \
-		echo "Running in GitHub Actions, skipping Playwright dependency installation."; \
-	fi
-	npx playwright install
+	$(MAKE) -C .. install
 
 predeploy: build
-
-deploy:
-	@if [ -z "$(FIREBASE_TOKEN)" ]; then \
-		echo "Error: FIREBASE_TOKEN is not set."; \
-		exit 1; \
-	fi
-	FIREBASE_TOKEN=$(FIREBASE_TOKEN) npx firebase deploy --only hosting
