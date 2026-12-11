@@ -1,5 +1,5 @@
 import {type Response, type Request} from "express";
-import {HTTPStatusCode} from "../models/HTTP.js";
+import {HTTPStatusCode} from "@convertor/shared/model/HTTP.js";
 
 /**
  * Middleware for checking the health of the application.

@@ -15,7 +15,8 @@ import {
 } from "./homepage";
 
 import { ServiceContainerFake } from "../../services/ServiceContainer/ServiceContainerFake";
-import type { ExchangeRates } from "../../services/ExchangeRate/ExchangeRateService";
+import type {ExchangeRates} from
+  "@convertor/shared/model/ExchangeRates.js";
 import { StringKey } from "../../services/Localization/LocalizationService";
 
 

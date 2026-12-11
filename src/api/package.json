@@ -6,6 +6,7 @@
   },
   "main": "lib/index.js",
   "dependencies": {
+    "@convertor/shared": "1.0.0",
     "dotenv": "^17.4.2",
     "firebase-admin": "^13.6.0",
     "firebase-functions": "^7.0.0",
@@ -13,7 +14,6 @@
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
-    "@convertor/shared": "1.0.0",
     "@types/node": "^22.20.2",
     "@types/supertest": "^7.2.1",
     "@types/swagger-jsdoc": "^6.0.4",

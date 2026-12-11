@@ -2,8 +2,9 @@ import {describe, test, expect, vi, beforeEach, afterEach} from "vitest";
 import {type Request, type Response, type NextFunction} from "express";
 import {catchAll} from "../ErrorHandling.js";
 import {DefaultInfoMessages} from "../../models/DefaultInfoMessages.js";
-import {ExchangeRateErrorType} from "../../models/ExchangeRateErrorType.js";
-import {HTTPStatusCode} from "../../models/HTTP.js";
+import {ExchangeRateErrorType} from
+  "@convertor/shared/model/ExchangeRateErrorType.js";
+import {HTTPStatusCode} from "@convertor/shared/model/HTTP.js";
 
 describe("catchAll Error Handler", () => {
   beforeEach(() => {

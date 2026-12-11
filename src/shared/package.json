@@ -4,6 +4,34 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./model/HTTP.js": {
+      "types": "./lib/model/HTTP.d.ts",
+      "import": "./lib/model/HTTP.js"
+    },
+    "./model/ExchangeRateErrorType.js": {
+      "types": "./lib/model/ExchangeRateErrorType.d.ts",
+      "import": "./lib/model/ExchangeRateErrorType.js"
+    },
+    "./model/ExchangeRateAPIResponse.js": {
+      "types": "./lib/model/ExchangeRateAPIResponse.d.ts",
+      "import": "./lib/model/ExchangeRateAPIResponse.js"
+    },
+    "./model/ExchangeRateErrorDetail.js": {
+      "types": "./lib/model/ExchangeRateErrorDetail.d.ts",
+      "import": "./lib/model/ExchangeRateErrorDetail.js"
+    },
+    "./model/ExchangeRateErrorResponse.js": {
+      "types": "./lib/model/ExchangeRateErrorResponse.d.ts",
+      "import": "./lib/model/ExchangeRateErrorResponse.js"
+    },
+    "./model/ExchangeRateSuccessResponse.js": {
+      "types": "./lib/model/ExchangeRateSuccessResponse.d.ts",
+      "import": "./lib/model/ExchangeRateSuccessResponse.js"
+    },
+    "./model/ExchangeRates.js": {
+      "types": "./lib/model/ExchangeRates.d.ts",
+      "import": "./lib/model/ExchangeRates.js"
+    },
     "./model/testing/TestData.js": {
       "types": "./lib/model/testing/TestData.d.ts",
       "import": "./lib/model/testing/TestData.js"

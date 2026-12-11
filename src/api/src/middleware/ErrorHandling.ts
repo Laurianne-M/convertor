@@ -1,6 +1,7 @@
 import type {Request, Response, NextFunction} from "express";
-import {ExchangeRateErrorType} from "../models/ExchangeRateErrorType.js";
-import {HTTPStatusCode} from "../models/HTTP.js";
+import {ExchangeRateErrorType} from
+  "@convertor/shared/model/ExchangeRateErrorType.js";
+import {HTTPStatusCode} from "@convertor/shared/model/HTTP.js";
 import {DefaultInfoMessages} from "../models/DefaultInfoMessages.js";
 
 /**

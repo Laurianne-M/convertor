@@ -1,19 +1,8 @@
-export interface TestExchangeRateSuccessResponse {
-  success: true;
-  timestamp: number;
-  date: string;
-  base: string;
-  rates: Record<string, number>;
-}
-
-export interface TestExchangeRateErrorResponse {
-  success: false;
-  error: {
-    code: number;
-    type: string;
-    info?: string;
-  };
-}
+import type {ExchangeRateAPIResponse} from "../ExchangeRateAPIResponse.js";
+import type {ExchangeRateErrorResponse} from
+  "../ExchangeRateErrorResponse.js";
+import type {ExchangeRateSuccessResponse} from
+  "../ExchangeRateSuccessResponse.js";
 
 /**
  * Mock API responses used for testing different exchange rate scenario paths.
@@ -22,26 +11,26 @@ export interface TestResponses {
   /**
    * Response representing a successful exchange rate query (status 200).
    */
-  success: TestExchangeRateSuccessResponse | TestExchangeRateErrorResponse;
+  success: ExchangeRateAPIResponse;
 
   /** Response representing a successful rate query for an earlier date. */
-  successOlder: TestExchangeRateSuccessResponse;
+  successOlder: ExchangeRateSuccessResponse;
 
   /** Response representing a successful rate query for a later date. */
-  successNewer: TestExchangeRateSuccessResponse;
+  successNewer: ExchangeRateSuccessResponse;
 
   /**
    * Response representing an internal server or network failure (status 500).
    */
-  internalError: TestExchangeRateErrorResponse;
+  internalError: ExchangeRateErrorResponse;
 
   /**
    *  Response representing an invalid API key error (status 401).
    */
-  unauthorized: TestExchangeRateErrorResponse;
+  unauthorized: ExchangeRateErrorResponse;
 
   /**
    * Response representing an error caused by missing parameters (status 400).
    */
-  missingParameter: TestExchangeRateErrorResponse;
+  missingParameter: ExchangeRateErrorResponse;
 }

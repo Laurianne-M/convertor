@@ -2,8 +2,8 @@ import ExchangeRatesService, {
   EXCHANGE_RATES_COLLECTION,
 } from "./ExchangeRatesService.js";
 import EnvironmentService from "../Environment/EnvironmentService.js";
-import {ExchangeRateAPIResponse}
-  from "../../models/ExchangeRateAPIResponse.js";
+import type {ExchangeRateAPIResponse} from
+  "@convertor/shared/model/ExchangeRateAPIResponse.js";
 import FirestoreService from "../Firestore/FirestoreService.js";
 
 /**
