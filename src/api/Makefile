@@ -10,7 +10,7 @@ generate-env-v1:
 	echo "EXCHANGE_RATES_API_URL=$(EXCHANGE_RATES_API_URL)" >> $(ENV_FILE)
 
 validate-env-v1: generate-env-v1
-	npx tsx --env-file=$(ENV_FILE) ../shared/scripts/validate-env.ts path=$(ENV_FILE) EXCHANGE_RATES_API_KEY=string EXCHANGE_RATES_API_URL=url
+	npx tsx --env-file=$(ENV_FILE) ../scripts/validate-env.ts path=$(ENV_FILE) EXCHANGE_RATES_API_KEY=string EXCHANGE_RATES_API_URL=url
 
 # TODO - Delete versioning once the new env configuration is fully adopted
 generate-env-v2:
@@ -19,7 +19,7 @@ generate-env-v2:
 	echo "EXCHANGE_RATES_API_URL=$(EXCHANGE_RATES_API_URL)" >> $(ENV_FILE_V2)
 
 validate-env-v2: generate-env-v2
-	npx tsx --env-file=$(ENV_FILE_V2) ../shared/scripts/validate-env.ts path=$(ENV_FILE_V2) EXCHANGE_RATES_API_KEY=string EXCHANGE_RATES_API_URL=url
+	npx tsx --env-file=$(ENV_FILE_V2) ../scripts/validate-env.ts path=$(ENV_FILE_V2) EXCHANGE_RATES_API_KEY=string EXCHANGE_RATES_API_URL=url
 
 generate-env: generate-env-v1 generate-env-v2
 

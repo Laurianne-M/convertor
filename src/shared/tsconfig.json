@@ -13,5 +13,5 @@
     "target": "ES2017"
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["*.ts", "scripts"]
+  "exclude": ["*.ts"]
 }

@@ -1,8 +1,8 @@
 import fs from 'fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { EnvironmentVariableType } from './env-types';
-import type { EnvironmentCLIOptions } from './env-types';
+import { EnvironmentVariableType } from './env-types.js';
+import type { EnvironmentCLIOptions } from './env-types.js';
 
 /**
  * Configuration interface defining the environment file path, required keys, and loaded values.
