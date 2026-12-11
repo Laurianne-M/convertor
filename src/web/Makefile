@@ -48,8 +48,8 @@ report-e2e:
 	npx playwright show-report playwright-report --host $(E2E_REPORT_HOST) --port $(E2E_REPORT_PORT)
 
 install-e2e:
-	npx playwright install-deps webkit
-	npx playwright install webkit
+	npx playwright install-deps chromium webkit
+	npx playwright install chromium webkit
 
 install:
 	cd .. && npm ci --workspace=web --workspace=@convertor/shared

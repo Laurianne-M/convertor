@@ -8,5 +8,8 @@
     "api",
     "shared",
     "web"
-  ]
+  ],
+  "devDependencies": {
+    "firebase-tools": "^15.39.0"
+  }
 }
