@@ -51,9 +51,6 @@ install-e2e:
 	npx playwright install-deps webkit
 	npx playwright install webkit
 
-install-firebase:
-	npm install -g firebase-tools
-
 install:
 	npm ci
 	npm install -g firebase-tools
@@ -63,6 +60,8 @@ install:
 		echo "Running in GitHub Actions, skipping Playwright dependency installation."; \
 	fi
 	npx playwright install
+
+predeploy: build
 
 deploy:
 	@if [ -z "$(FIREBASE_TOKEN)" ]; then \

@@ -33,6 +33,40 @@ describe("ExchangeRatesServiceImpl", () => {
     );
   });
 
+  test("stores successful rates for multiple dates", async () => {
+    const data = [
+      TestData.responses.successOlder,
+      TestData.responses.success,
+      TestData.responses.successNewer,
+    ] as ExchangeRateSuccessResponse[];
+    const fetch = vi.fn();
+    data.forEach((response) => {
+      fetch.mockResolvedValueOnce(Response.json(response, {status: 200}));
+    });
+    const storedRates = new Map<string, ExchangeRateSuccessResponse>();
+    const create = vi.fn().mockImplementation(
+      (_collectionName, rates, documentId) => {
+        storedRates.set(documentId, rates);
+        return Promise.resolve(documentId);
+      }
+    );
+    const service = new ExchangeRatesServiceImpl({
+      fetch,
+      environmentService: {
+        getExchangeRatesURL: () => "https://example.test/latest",
+      } as EnvironmentService,
+      firestoreService: {create} as unknown as FirestoreService,
+    });
+
+    for (let index = 0; index < data.length; index += 1) {
+      await service.fetchAndStoreExchangeRates();
+    }
+
+    expect([...storedRates.keys()]).toEqual(data.map(({date}) => date));
+    expect([...storedRates.values()]).toEqual(data);
+    expect(create).toHaveBeenCalledTimes(data.length);
+  });
+
   test("does not store an unsuccessful exchange-rate response", async () => {
     const fetch = vi.fn().mockResolvedValue(
       Response.json(TestData.responses.unauthorized, {status: 401})

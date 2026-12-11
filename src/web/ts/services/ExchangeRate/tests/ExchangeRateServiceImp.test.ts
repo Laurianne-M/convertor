@@ -3,7 +3,6 @@
 import { describe, test, beforeEach, expect } from "vitest";
 import { JSDOM } from 'jsdom';
 import { ExchangeRateServiceImp as ExchangeRateServiceImpl } from "../ExchangeRateServiceImp";
-import { fallbackData } from "../ExchangeRateFallbackData";
 import { StorageServiceFake } from "../../Storage/StorageServiceFake";
 import { LoggerServiceFake } from "../../Logger/LoggerServiceFake";
 import { FakeFetch, FakeErrorFetch } from "../FakeFetch";
@@ -121,7 +120,7 @@ describe('exchangeRateService', () => {
   }));
   });
 
-  test('returns fallback data on api quota limit', async () => {
+  test('throws when the API returns an error instead of rates', async () => {
     // Given: An ExchangeRateService that has reached its API quota
     exchangeRateService = new ExchangeRateServiceImpl({
       fetch: limitFetch.fetch,
@@ -131,17 +130,11 @@ describe('exchangeRateService', () => {
       environment: fakeEnvironment
     })
 
-    // When: The user loads the exchange rates
-    const response = await exchangeRateService.loadRates()
-
-    const fallback = fallbackData(fakeTimeProvider);
-
-    // Then: The fallback data is used
-    expect(response.base).toEqual(fallback.base)
-    expect(response.rates).toEqual(fallback.rates)
+    await expect(exchangeRateService.loadRates())
+      .rejects.toThrow("Exchange rate API response did not include rates");
   });
 
-  test('should return mocked Data if fetch fail (network error)', async () => {
+  test('throws the network error if fetching rates fails', async () => {
     exchangeRateService = new ExchangeRateServiceImpl({
       fetch: errorFetch.fetch,
       timeProvider: fakeTimeProvider,
@@ -150,11 +143,7 @@ describe('exchangeRateService', () => {
       environment: fakeEnvironment,
     });
 
-    const response = await exchangeRateService.loadRates();
-
-    const fallback = fallbackData(fakeTimeProvider);
-
-    expect(response.base).toEqual(fallback.base);
-    expect(response.rates).toEqual(fallback.rates);
+    await expect(exchangeRateService.loadRates())
+      .rejects.toThrow("network failure");
   });
 });

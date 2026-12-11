@@ -1,5 +1,7 @@
 /* eslint-disable require-jsdoc */
 import type {ExchangeRateAPIResponse} from "../ExchangeRateAPIResponse.js";
+import type {ExchangeRateSuccessResponse} from
+  "../ExchangeRateSuccessResponse.js";
 import type {TestResponses} from "./TestResponses.js";
 import * as ExchangeRateErrorType from "../ExchangeRateErrorType.js";
 import * as HTTP from "../HTTP.js";
@@ -16,7 +18,7 @@ export const DefaultInfoMessages = {
   MISSING_PARAMETER: "You have not supplied an API Access Key.",
 } as const;
 
-const success: ExchangeRateAPIResponse = {
+const success: ExchangeRateSuccessResponse = {
   "success": true,
   "timestamp": DefaultValues.TIMESTAMP,
   "base": DefaultValues.BASE_CURRENCY,
@@ -197,6 +199,20 @@ const success: ExchangeRateAPIResponse = {
   },
 };
 
+const successOlder: ExchangeRateSuccessResponse = {
+  ...success,
+  timestamp: DefaultValues.TIMESTAMP - 86400,
+  date: "2026-08-18",
+  rates: {...success.rates, USD: 1.15},
+};
+
+const successNewer: ExchangeRateSuccessResponse = {
+  ...success,
+  timestamp: DefaultValues.TIMESTAMP + 86400,
+  date: "2026-08-20",
+  rates: {...success.rates, USD: 1.18},
+};
+
 const internalError: ExchangeRateAPIResponse = {
   success: false,
   error: {
@@ -226,6 +242,8 @@ const missingParameter: ExchangeRateAPIResponse = {
 
 const responses: TestResponses = {
   success,
+  successOlder,
+  successNewer,
   internalError,
   unauthorized,
   missingParameter,

@@ -25,6 +25,7 @@ playwright/.auth/
 .firebase/
 firebase-debug.log*
 firebase-debug.*.log*
+*.log*
 .dataconnect
 
 # API

@@ -3,7 +3,6 @@ import type {
   ExchangeRates,
   ExchangeRateAPIResponse 
 } from "./ExchangeRateService";
-import { fallbackData } from "./ExchangeRateFallbackData";
 import type { TimeProviderServiceImpl } from "../TimeProvider/TImeProviderServiceImp";
 import { AppConstants } from "../../constants.js"
 import type { StorageService } from "../Storage/StorageService";
@@ -42,10 +41,6 @@ export class ExchangeRateServiceImp implements ExchangeRateService {
     );
   }
 
-  private getMockRates = (): ExchangeRateAPIResponse => {
-    return fallbackData(this.dependencies.timeProvider)
-  };
-
   public loadRates = async (): Promise<ExchangeRates> => {
     const data = await this.getDataFromLocalStorage();
 
@@ -58,22 +53,9 @@ export class ExchangeRateServiceImp implements ExchangeRateService {
         const res = await this.dependencies.fetch.call(window, url);
         const jsonData = await res.json();
 
-        if (!jsonData.rates) { // API returned an error
-          this.dependencies.logger.warn("API unavailable — using mock data");
-          const mockData = this.getMockRates();
-          this.dependencies.storage.set(
-            'data', 
-            {
-              jsonData: mockData,
-              receivedAt: this.dependencies.timeProvider.currentDate()
-            }
-            );
-
-          return {
-            rates: mockData.rates,
-            base: mockData.base
-          };
-        };
+        if (!jsonData?.rates) {
+          throw new Error("Exchange rate API response did not include rates");
+        }
 
         this.dependencies.storage.set(
           'data',
@@ -88,9 +70,8 @@ export class ExchangeRateServiceImp implements ExchangeRateService {
           base: jsonData.base,
         };
       } catch (error) {
-        this.dependencies.logger.warn(`API unavailable — using mock data: ${error}`);
-
-        return this.getMockRates();
+        this.dependencies.logger.warn(`Exchange rate API request failed: ${error}`);
+        throw error;
       };
     };
 

@@ -1,4 +1,4 @@
-import {type DocumentData, type Firestore}
+import {type CollectionReference, type DocumentData, type Firestore, type Query}
   from "firebase-admin/firestore";
 import FirestoreService from "./FirestoreService.js";
 
@@ -44,6 +44,18 @@ export default class FirestoreServiceImpl implements FirestoreService {
       .get();
 
     return document.exists ? document.data() as T : undefined;
+  }
+
+  /** @inheritdoc */
+  async query<T extends object>(
+    collectionName: string,
+    buildQuery: (collection: CollectionReference) => Query
+  ): Promise<T[]> {
+    const snapshot = await buildQuery(
+      this.firestore.collection(collectionName)
+    ).get();
+
+    return snapshot.docs.map((document) => document.data() as T);
   }
 
   /** @inheritdoc */
