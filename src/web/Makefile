@@ -1,4 +1,4 @@
-.PHONY: build
+.PHONY: build install-tools
 
 SERVE_PORT ?= 5174
 E2E_REPORT_HOST ?= 0.0.0.0
@@ -52,7 +52,11 @@ install-e2e:
 	npx playwright install webkit
 
 install:
-	npm ci
+	cd .. && npm ci --workspace=web --workspace=@convertor/shared
+	cd .. && npm run build --workspace=@convertor/shared
+	$(MAKE) install-tools
+
+install-tools:
 	npm install -g firebase-tools
 	@if [ "$$GITHUB_ACTIONS" != "true" ]; then \
 		npx playwright install-deps; \

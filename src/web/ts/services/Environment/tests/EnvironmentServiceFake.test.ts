@@ -1,11 +1,11 @@
 import { describe, test, expect } from "vitest";
 import { EnvironmentServiceFake } from "../EnvironmentServiceFake";
-import { TEST_DATA } from "../../../tests/TestData";
+import { TestData } from "@convertor/shared/model/testing/TestData.js";
 
 describe("EnvironmentServiceFake", () => {
   test("returns the default fake exchange rates URL", () => {
     const fakeService = new EnvironmentServiceFake();
-    const expectedURL = TEST_DATA.DEFAULT_EXCHANGE_RATES_URL;
+    const expectedURL = TestData.DEFAULT_EXCHANGE_RATES_URL;
     const actualURL = fakeService.getExchangeRatesURL();
 
     expect(actualURL).toBe(expectedURL);

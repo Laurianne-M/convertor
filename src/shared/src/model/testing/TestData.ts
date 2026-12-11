@@ -5,6 +5,9 @@ import type {
   TestResponses,
 } from "./TestResponses.js";
 
+const VALID_API_BASE_URL = "https://api.exchangeratesapi.io";
+const VALID_API_KEY = "test_key_123";
+
 export const DefaultValues = {
   BASE_CURRENCY: "EUR",
   TIMESTAMP: 1787160005,
@@ -256,6 +259,10 @@ export function makeFetch(
 }
 
 export const TestData = {
+  VALID_API_BASE_URL,
+  VALID_API_KEY,
+  DEFAULT_EXCHANGE_RATES_URL:
+    `${VALID_API_BASE_URL}/v1/latest?access_key=${VALID_API_KEY}`,
   responses,
   makeFetch,
 };

@@ -1,4 +1,5 @@
 .PHONY: install
 install:
-	$(MAKE) -C web/ install
-	$(MAKE) -C api/ install
+	npm ci
+	npm run build --workspace=@convertor/shared
+	$(MAKE) -C web/ install-tools

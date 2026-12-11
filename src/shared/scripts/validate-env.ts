@@ -1,4 +1,6 @@
 import fs from 'fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { EnvironmentVariableType } from './env-types';
 import type { EnvironmentCLIOptions } from './env-types';
 
@@ -175,6 +177,9 @@ export function main(options: EnvironmentCLIOptions): number {
   return 0;
 }
 
-if (require.main === module) {
+const isMainModule = process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+
+if (isMainModule) {
   process.exit(main({argv: process.argv, env: process.env}));
 }
