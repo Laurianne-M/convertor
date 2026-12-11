@@ -1,10 +1,13 @@
 /* eslint-disable require-jsdoc */
-import type {ExchangeRateAPIResponse} from "../ExchangeRateAPIResponse.js";
+import type {ExchangeRateErrorResponse} from "../ExchangeRateErrorResponse.js";
 import type {ExchangeRateSuccessResponse} from
   "../ExchangeRateSuccessResponse.js";
 import type {TestResponses} from "./TestResponses.js";
-import * as ExchangeRateErrorType from "../ExchangeRateErrorType.js";
-import * as HTTP from "../HTTP.js";
+import {ExchangeRateErrorType} from "../ExchangeRateErrorType.js";
+import {HTTPStatusCode} from "../HTTP.js";
+
+const VALID_API_BASE_URL = "https://api.exchangeratesapi.io";
+const VALID_API_KEY = "test_key_123";
 
 export const DefaultValues = {
   BASE_CURRENCY: "EUR",
@@ -213,29 +216,29 @@ const successNewer: ExchangeRateSuccessResponse = {
   rates: {...success.rates, USD: 1.18},
 };
 
-const internalError: ExchangeRateAPIResponse = {
+const internalError: ExchangeRateErrorResponse = {
   success: false,
   error: {
-    code: HTTP.HTTPStatusCode.INTERNAL_SERVER_ERROR,
-    type: ExchangeRateErrorType.ExchangeRateErrorType.INTERNAL_SERVER_ERROR,
+    code: HTTPStatusCode.INTERNAL_SERVER_ERROR,
+    type: ExchangeRateErrorType.INTERNAL_SERVER_ERROR,
     info: DefaultInfoMessages.INTERNAL_SERVER_ERROR,
   },
 };
 
-const unauthorized: ExchangeRateAPIResponse = {
+const unauthorized: ExchangeRateErrorResponse = {
   success: false,
   error: {
-    code: HTTP.HTTPStatusCode.INVALID_ACCESS_KEY,
-    type: ExchangeRateErrorType.ExchangeRateErrorType.INVALID_ACCESS_KEY,
+    code: HTTPStatusCode.INVALID_ACCESS_KEY,
+    type: ExchangeRateErrorType.INVALID_ACCESS_KEY,
     info: DefaultInfoMessages.UNAUTHORIZED,
   },
 };
 
-const missingParameter: ExchangeRateAPIResponse = {
+const missingParameter: ExchangeRateErrorResponse = {
   success: false,
   error: {
-    code: HTTP.HTTPStatusCode.MISSING_ACCESS_KEY,
-    type: ExchangeRateErrorType.ExchangeRateErrorType.MISSING_ACCESS_KEY,
+    code: HTTPStatusCode.MISSING_ACCESS_KEY,
+    type: ExchangeRateErrorType.MISSING_ACCESS_KEY,
     info: DefaultInfoMessages.MISSING_PARAMETER,
   },
 };
@@ -250,13 +253,17 @@ const responses: TestResponses = {
 };
 
 export function makeFetch(
-  response: ExchangeRateAPIResponse,
+  response: TestResponses["success"],
   status: number,
 ): typeof fetch {
   return async () => Response.json(response, {status});
 }
 
 export const TestData = {
+  VALID_API_BASE_URL,
+  VALID_API_KEY,
+  DEFAULT_EXCHANGE_RATES_URL:
+    `${VALID_API_BASE_URL}/v1/latest?access_key=${VALID_API_KEY}`,
   responses,
   makeFetch,
 };

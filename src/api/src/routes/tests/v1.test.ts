@@ -1,5 +1,5 @@
 import {describe, test, expect, beforeEach} from "vitest";
-import {TestData} from "../../models/testing/TestData.js";
+import {TestData} from "@convertor/shared/model/testing/TestData.js";
 import request from "supertest";
 import routes from "../routes.js";
 import {ExchangeRatesServiceFake}

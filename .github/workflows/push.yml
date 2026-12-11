@@ -1,0 +1,52 @@
+name: Push CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/vscode/devcontainers/javascript-node:24
+    env:
+      EXCHANGE_RATES_API_KEY: ${{ secrets.VITE_EXCHANGE_RATES_API_KEY }}
+      EXCHANGE_RATES_API_URL: ${{ secrets.VITE_API_URL }}
+      VITE_EXCHANGE_RATES_API_KEY: ${{ secrets.VITE_EXCHANGE_RATES_API_KEY }}
+      VITE_API_URL: ${{ secrets.VITE_API_URL }}
+      FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install dependencies
+        run: make -C src install
+
+      - parallel:
+          - name: API unit tests
+            run: |
+              make -C src/api lint
+              make -C src/api test
+
+          - name: Web unit tests
+            run: |
+              make -C src/web lint
+              make -C src/web test-unit
+
+          - name: Web end-to-end tests
+            run: make -C src/web test-e2e
+
+          - name: Scripts unit tests
+            run: make -C src/scripts test-unit
+
+      - parallel:
+          - name: Build API
+            run: make -C src/api build
+
+          - name: Build web
+            run: make -C src/web predeploy
+
+      - name: Deploy
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: make -C src deploy

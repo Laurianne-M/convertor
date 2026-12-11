@@ -13,5 +13,5 @@ export enum HTTPStatusCode {
   MISSING_ACCESS_KEY = 400,
 
   /** Internal server error or network connection error. */
-  INTERNAL_SERVER_ERROR = 500
+  INTERNAL_SERVER_ERROR = 500,
 }

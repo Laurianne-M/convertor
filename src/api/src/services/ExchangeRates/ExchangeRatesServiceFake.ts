@@ -1,6 +1,7 @@
 import ExchangeRatesService from "./ExchangeRatesService.js";
-import {TestData} from "../../models/testing/TestData.js";
-import {ExchangeRateAPIResponse} from "../../models/ExchangeRateAPIResponse.js";
+import {TestData} from "@convertor/shared/model/testing/TestData.js";
+import type {ExchangeRateAPIResponse} from
+  "@convertor/shared/model/ExchangeRateAPIResponse.js";
 /**
  * Fake implementation of ExchangeRatesService for testing.
  */

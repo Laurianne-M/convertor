@@ -9,5 +9,5 @@ export enum ExchangeRateErrorType {
   MISSING_ACCESS_KEY = "missing_access_key",
 
   /** Internal server error. */
-  INTERNAL_SERVER_ERROR = "internal_server_error"
+  INTERNAL_SERVER_ERROR = "internal_server_error",
 }

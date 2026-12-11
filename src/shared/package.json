@@ -1,4 +1,17 @@
 {
+  "name": "@convertor/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./model/*.js": {
+      "types": "./lib/model/*.d.ts",
+      "import": "./lib/model/*.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",

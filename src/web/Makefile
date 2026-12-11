@@ -1,4 +1,4 @@
-.PHONY: build
+.PHONY: build install install-e2e
 
 SERVE_PORT ?= 5174
 E2E_REPORT_HOST ?= 0.0.0.0
@@ -8,10 +8,10 @@ BUILD_MODE ?= prod
 ENV_FILE = ./.env.$(BUILD_MODE)
 
 generate-env:
-		@../shared/scripts/generate-env.sh "$(BUILD_MODE)"
+		@../scripts/generate-env.sh "$(BUILD_MODE)"
 
 validate-env: generate-env
-	npx tsx --env-file=$(ENV_FILE) ../shared/scripts/validate-env.ts path=$(ENV_FILE) VITE_API_URL=url VITE_EXCHANGE_RATES_API_KEY=string
+	npx tsx --env-file=$(ENV_FILE) ../scripts/validate-env.ts path=$(ENV_FILE) VITE_API_URL=url VITE_EXCHANGE_RATES_API_KEY=string
 	
 lint:
 	npx eslint .
@@ -48,24 +48,10 @@ report-e2e:
 	npx playwright show-report playwright-report --host $(E2E_REPORT_HOST) --port $(E2E_REPORT_PORT)
 
 install-e2e:
-	npx playwright install-deps webkit
-	npx playwright install webkit
+	npx playwright install-deps chromium webkit
+	npx playwright install chromium webkit
 
 install:
-	npm ci
-	npm install -g firebase-tools
-	@if [ "$$GITHUB_ACTIONS" != "true" ]; then \
-		npx playwright install-deps; \
-	else \
-		echo "Running in GitHub Actions, skipping Playwright dependency installation."; \
-	fi
-	npx playwright install
+	$(MAKE) -C .. install
 
 predeploy: build
-
-deploy:
-	@if [ -z "$(FIREBASE_TOKEN)" ]; then \
-		echo "Error: FIREBASE_TOKEN is not set."; \
-		exit 1; \
-	fi
-	FIREBASE_TOKEN=$(FIREBASE_TOKEN) npx firebase deploy --only hosting

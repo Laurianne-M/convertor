@@ -1,4 +1,6 @@
 import type {ExchangeRateAPIResponse} from "../ExchangeRateAPIResponse.js";
+import type {ExchangeRateErrorResponse} from
+  "../ExchangeRateErrorResponse.js";
 import type {ExchangeRateSuccessResponse} from
   "../ExchangeRateSuccessResponse.js";
 
@@ -20,15 +22,15 @@ export interface TestResponses {
   /**
    * Response representing an internal server or network failure (status 500).
    */
-  internalError: ExchangeRateAPIResponse;
+  internalError: ExchangeRateErrorResponse;
 
   /**
    *  Response representing an invalid API key error (status 401).
    */
-  unauthorized: ExchangeRateAPIResponse;
+  unauthorized: ExchangeRateErrorResponse;
 
   /**
    * Response representing an error caused by missing parameters (status 400).
    */
-  missingParameter: ExchangeRateAPIResponse;
+  missingParameter: ExchangeRateErrorResponse;
 }
