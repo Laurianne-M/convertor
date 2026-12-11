@@ -30,8 +30,7 @@ jobs:
       - name: Install Playwright browsers and dependencies
         run: make -C src/web install-e2e
 
-      - name: Run tests
-        parallel:
+      - parallel:
           - name: API unit tests
             run: |
               make -C src/api lint
@@ -48,19 +47,18 @@ jobs:
           - name: Shared unit tests
             run: make -C src/shared test-unit
 
-      - name: Build for production
-        parallel:
+      - parallel:
           - name: Build API for production
             run: make -C src/api build
 
           - name: Build web for production
             run: make -C src/web predeploy
 
-      - name: Deploy API and web in parallel
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        parallel:
+      - parallel:
           - name: Deploy Firebase Functions
+            if: github.event_name == 'push' && github.ref == 'refs/heads/main'
             run: make -C src/api deploy
 
           - name: Deploy Web
+            if: github.event_name == 'push' && github.ref == 'refs/heads/main'
             run: make -C src/web deploy
