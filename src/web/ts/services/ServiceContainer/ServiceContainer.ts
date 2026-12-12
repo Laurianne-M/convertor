@@ -2,7 +2,6 @@ import type { TimeProvider } from "../../services/TimeProvider/TimeProviderServi
 import type { LoggerService } from "../../services/Logger/LoggerService";
 import type { StorageService } from "../../services/Storage/StorageService";
 import type { ExchangeRateService } from "../../services/ExchangeRate/ExchangeRateService";
-import type { DOMService } from "../../services/DOM/DOMService";
 import type { LocalizationService } from "../../services/Localization/LocalizationService";
 
 /**
@@ -23,8 +22,6 @@ export interface ServiceContainer {
 
   /** Fetches and caches currency exchange rates */
   exchangeRateService: ExchangeRateService;
-
-  dom: DOMService;
 
   localization: LocalizationService;
 }
