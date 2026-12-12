@@ -14,17 +14,17 @@ export function Header({
   languages,
   selectedLanguage,
   onLanguageChange
-}: HeaderProps): HTMLElement {
-  const header = document.createElement("header");
-
-  const currencies = document.createElement("div");
-  currencies.className = "live-currencies";
-  currencies.appendChild(LiveCurrencies({ currencies: liveCurrencies }));
-
-  header.append(
-    currencies,
-    LanguageSelector({ languages, selectedLanguage, onLanguageChange })
+}: HeaderProps) {
+  return (
+    <header>
+      <div className="live-currencies">
+        <LiveCurrencies currencies={liveCurrencies} />
+      </div>
+      <LanguageSelector
+        languages={languages}
+        selectedLanguage={selectedLanguage}
+        onLanguageChange={onLanguageChange}
+      />
+    </header>
   );
-
-  return header;
 }
