@@ -13,6 +13,7 @@ describe("Header", () => {
       <LocalizationProvider localization={container.localization}>
         <CurrencyConverterProvider
           container={container}
+          locale={container.localization.getLocale()}
           initialLiveCurrencies={[{ id: "gold", label: "Gold:" }]}
         >
           <Header />

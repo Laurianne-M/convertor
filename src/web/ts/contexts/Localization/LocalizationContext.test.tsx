@@ -1,14 +1,22 @@
 import { describe, expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { act } from "react";
 import { ServiceContainerFake } from "../../services/ServiceContainer/ServiceContainerFake.js";
+import { renderReact } from "../../tests/renderReact.js";
 import {
   LocalizationProvider,
   useLocalizationContext
 } from "./LocalizationContext.js";
 
 function LocalizationConsumer() {
-  const { localization, uiStrings } = useLocalizationContext();
-  return <span>{`${localization.getLocale()}:${uiStrings.title}`}</span>;
+  const { locale, uiStrings } = useLocalizationContext();
+  return <span>{`${locale}:${uiStrings.title}`}</span>;
+}
+
+function LocaleChangeConsumer() {
+  const { locale, uiStrings, changeLocale } = useLocalizationContext();
+  const frenchLabel = uiStrings.language.find(language => language.id === "fr")?.label;
+  return <button onClick={() => changeLocale("fr")}>{`${locale}:${frenchLabel}`}</button>;
 }
 
 describe("LocalizationContext", () => {
@@ -27,5 +35,25 @@ describe("LocalizationContext", () => {
     expect(() => renderToStaticMarkup(<LocalizationConsumer />)).toThrow(
       "useLocalizationContext must be used within a LocalizationProvider"
     );
+  });
+
+  test("updates the locale and UI strings without remounting", async () => {
+    const container = new ServiceContainerFake();
+    const rendered = await renderReact(
+      <LocalizationProvider localization={container.localization}>
+        <LocaleChangeConsumer />
+      </LocalizationProvider>
+    );
+    const button = rendered.container.querySelector("button");
+
+    if (!button) throw new Error("Locale change button was not rendered");
+
+    await act(async () => {
+      button.click();
+    });
+
+    expect(container.localization.getLocale()).toBe("fr");
+    expect(button.textContent).toBe("fr:lang_fr");
+    await rendered.unmount();
   });
 });

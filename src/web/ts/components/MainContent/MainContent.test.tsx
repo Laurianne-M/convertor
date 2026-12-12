@@ -11,7 +11,11 @@ describe("MainContent", () => {
     const container = new ServiceContainerFake();
     const markup = renderToStaticMarkup(
       <LocalizationProvider localization={container.localization}>
-        <CurrencyConverterProvider container={container} initialLiveCurrencies={[]}>
+        <CurrencyConverterProvider
+          container={container}
+          locale={container.localization.getLocale()}
+          initialLiveCurrencies={[]}
+        >
           <MainContent>
             <div data-testid="converter" />
           </MainContent>

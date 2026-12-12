@@ -11,11 +11,12 @@ type AppContextProps = {
 type AppContextProvidersProps = Pick<AppContextProps, "container" | "children">;
 
 function AppContextProviders({ container, children }: AppContextProvidersProps) {
-  const { uiStrings } = useLocalizationContext();
+  const { locale, uiStrings } = useLocalizationContext();
 
   return (
     <CurrencyConverterProvider
       container={container}
+      locale={locale}
       initialLiveCurrencies={uiStrings.liveCurrencies}
     >
       {children}

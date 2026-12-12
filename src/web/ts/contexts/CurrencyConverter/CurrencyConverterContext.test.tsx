@@ -19,6 +19,7 @@ describe("CurrencyConverterContext", () => {
     const markup = renderToStaticMarkup(
       <CurrencyConverterProvider
         container={container}
+        locale={container.localization.getLocale()}
         initialLiveCurrencies={initialLiveCurrencies}
       >
         <CurrencyConverterConsumer />

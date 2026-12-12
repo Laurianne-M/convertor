@@ -9,7 +9,11 @@ describe("Converter", () => {
   test("composes the two currency fields with a swap control", () => {
     const container = new ServiceContainerFake();
     const markup = renderToStaticMarkup(
-      <CurrencyConverterProvider container={container} initialLiveCurrencies={[]}>
+      <CurrencyConverterProvider
+        container={container}
+        locale={container.localization.getLocale()}
+        initialLiveCurrencies={[]}
+      >
         <Converter />
       </CurrencyConverterProvider>
     );

@@ -10,6 +10,7 @@ import type { ServiceContainer } from "../../services/ServiceContainer/ServiceCo
 
 type UseCurrencyConverterOptions = {
   container: ServiceContainer;
+  locale: string;
   initialLiveCurrencies: UIStringItem[];
 };
 
@@ -90,6 +91,7 @@ export function formatLiveCurrencies(
 
 type CurrencyConverterProviderProps = {
   container: ServiceContainer;
+  locale: string;
   initialLiveCurrencies: UIStringItem[];
   children: ReactNode;
 };
@@ -102,12 +104,13 @@ function getErrorMessage(error: unknown): string {
 
 function useCurrencyConverter({
   container,
+  locale,
   initialLiveCurrencies
 }: UseCurrencyConverterOptions): CurrencyConverterModel {
   const { localization, logger, exchangeRateService } = container;
   const currencies = useMemo(
     () => Object.values(AppConstants.getCurrencies(localization)),
-    [localization]
+    [localization, locale]
   );
   const [rates, setRates] = useState<ExchangeRates | null>(null);
   const [baseCurrency, setBaseCurrency] = useState(
@@ -126,15 +129,9 @@ function useCurrencyConverter({
     const loadRates = async (): Promise<void> => {
       try {
         const loadedRates = await exchangeRateService.loadRates();
-        const marketPrices = formatLiveCurrencies(
-          initialLiveCurrencies,
-          loadedRates.rates,
-          logger
-        );
         if (!active) return;
 
         setRates(loadedRates);
-        setLiveCurrencies(marketPrices);
       } catch (loadError) {
         if (!active) return;
         logger.error(loadError);
@@ -146,7 +143,21 @@ function useCurrencyConverter({
     return () => {
       active = false;
     };
-  }, [exchangeRateService, initialLiveCurrencies, logger]);
+  }, [exchangeRateService, logger]);
+
+  useEffect(() => {
+    if (!rates) {
+      setLiveCurrencies(initialLiveCurrencies);
+      return;
+    }
+
+    try {
+      setLiveCurrencies(formatLiveCurrencies(initialLiveCurrencies, rates.rates, logger));
+    } catch (formatError) {
+      logger.error(formatError);
+      setError(getErrorMessage(formatError));
+    }
+  }, [initialLiveCurrencies, logger, rates]);
 
   useEffect(() => {
     if (!rates || Number.parseFloat(amountFrom) < 0) return;
@@ -213,10 +224,11 @@ function useCurrencyConverter({
 
 export function CurrencyConverterProvider({
   container,
+  locale,
   initialLiveCurrencies,
   children
 }: CurrencyConverterProviderProps) {
-  const currencyConverter = useCurrencyConverter({ container, initialLiveCurrencies });
+  const currencyConverter = useCurrencyConverter({ container, locale, initialLiveCurrencies });
 
   return (
     <CurrencyConverterContext.Provider value={currencyConverter}>

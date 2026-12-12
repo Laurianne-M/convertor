@@ -6,12 +6,7 @@ import styles from "./Header.module.scss";
 
 export function Header() {
   const { liveCurrencies } = useCurrencyConverterContext();
-  const { localization, uiStrings } = useLocalizationContext();
-
-  const handleLanguageChange = (language: string): void => {
-    localization.setLocale(language);
-    window.location.reload();
-  };
+  const { locale, uiStrings, changeLocale } = useLocalizationContext();
 
   return (
     <header className={styles.header}>
@@ -20,8 +15,8 @@ export function Header() {
       </div>
       <LanguageSelector
         languages={uiStrings.language}
-        selectedLanguage={localization.getLocale()}
-        onLanguageChange={handleLanguageChange}
+        selectedLanguage={locale}
+        onLanguageChange={changeLocale}
       />
     </header>
   );

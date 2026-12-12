@@ -21,7 +21,11 @@ describe("CurrencyConverterContext", () => {
 
   function ConverterHarness() {
     return (
-      <CurrencyConverterProvider container={container} initialLiveCurrencies={liveCurrencies}>
+      <CurrencyConverterProvider
+        container={container}
+        locale={container.localization.getLocale()}
+        initialLiveCurrencies={liveCurrencies}
+      >
         <Converter />
       </CurrencyConverterProvider>
     );
