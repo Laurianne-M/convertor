@@ -4,7 +4,6 @@ import type {
   ExchangeRateAPIResponse 
 } from "./ExchangeRateService";
 import type { TimeProviderServiceImpl } from "../TimeProvider/TImeProviderServiceImp";
-import { AppConstants } from "../../constants.js"
 import type { StorageService } from "../Storage/StorageService";
 import type { LoggerService } from "../Logger/LoggerService";
 
@@ -16,6 +15,11 @@ interface ExchangeRateServiceImplDependencies {
 }
 
 export class ExchangeRateServiceImp implements ExchangeRateService {
+  private static readonly DAY_IN_MILLISECONDS = 60 * 60 * 24 * 1000;
+  private static readonly API = {
+    baseURL: "https://api.exchangeratesapi.io/v1/latest",
+    apiKey: import.meta.env.VITE_EXCHANGE_RATES_API_KEY
+  };
   private readonly dependencies: ExchangeRateServiceImplDependencies
 
   constructor(dependencies: ExchangeRateServiceImplDependencies) {
@@ -35,7 +39,7 @@ export class ExchangeRateServiceImp implements ExchangeRateService {
     // Take the actual date and remove 24 hours
     return this.dependencies.timeProvider.isOlderThan(
       this.dependencies.timeProvider.parseDate(receivedAt), 
-      AppConstants.DAY_IN_MILLISECONDS
+      ExchangeRateServiceImp.DAY_IN_MILLISECONDS
     );
   }
 
@@ -48,11 +52,11 @@ export class ExchangeRateServiceImp implements ExchangeRateService {
        this.dependencies.logger.debug('fetching from API...');
       try {
         const params = {
-          access_key: AppConstants.API.apiKey,
+         access_key: ExchangeRateServiceImp.API.apiKey,
         };
 
         const queryString = new URLSearchParams(params).toString();
-        const urlWithParams = `${AppConstants.API.baseURL}?${queryString}`;
+       const urlWithParams = `${ExchangeRateServiceImp.API.baseURL}?${queryString}`;
         const res = await this.dependencies.fetch.call(window, urlWithParams);
         const jsonData = await res.json();
 

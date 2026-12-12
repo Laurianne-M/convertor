@@ -1,0 +1,43 @@
+@use '../../design/Styles/tokens' as *;
+
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - #{$layout-header-height});
+  padding: $space-page-block $space-page-inline;
+  gap: $space-main-gap;
+}
+
+.title {
+  display: block;
+  font-family: 'Space Mono', monospace;
+  font-size: clamp($font-size-title-min, $font-size-title-fluid, $font-size-title-max);
+  font-weight: 700;
+  letter-spacing: $tracking-title;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--color-accent-violet), var(--color-accent-sky), var(--color-accent-pink), var(--color-accent-violet));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-decoration: none;
+  text-align: center;
+  order: -1;
+  animation: shimmer $motion-title-shimmer-duration linear infinite;
+  background-size: $motion-title-shimmer-distance auto;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: $motion-title-shimmer-distance center; }
+}
+
+@media (max-width: $layout-mobile-breakpoint) {
+  .main {
+    min-height: calc(100vh - #{$layout-header-height-mobile});
+    padding: $space-page-block-mobile $space-page-inline-mobile;
+    gap: $space-main-gap-mobile;
+    justify-content: flex-start;
+  }
+}

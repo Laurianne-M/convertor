@@ -10,14 +10,38 @@ export interface EnvironmentServiceDependencies {
   logger: LoggerService;
 }
 
+export enum BuildMode {
+  Dev = "dev",
+  Prod = "prod",
+  Test = "test"
+}
+
+export type EnvironmentValues = {
+  exchangeRatesURL: string;
+  buildMode: BuildMode;
+};
+
+export function resolveBuildMode(mode: string): BuildMode {
+  switch (mode) {
+    case BuildMode.Dev:
+    case "development":
+      return BuildMode.Dev;
+    case BuildMode.Prod:
+    case "production":
+      return BuildMode.Prod;
+    case BuildMode.Test:
+      return BuildMode.Test;
+    default:
+      throw new Error(`Unsupported build mode: ${mode}`);
+  }
+}
+
 /**
  * The environment service interface.
  */
 export interface EnvironmentService {
-
   /**
-   * Returns the base API URL for exchange rates.
-   * @returns The base exchange rates API URL.
+   * Returns the computed environment values for the application.
    */
-  getExchangeRatesURL(): string;
+  getEnvironment(): EnvironmentValues;
 }

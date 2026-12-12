@@ -1,0 +1,11 @@
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(100vh, auto);
+  isolation: isolate;
+}
+
+.layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+}

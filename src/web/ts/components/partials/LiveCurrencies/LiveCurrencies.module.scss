@@ -1,0 +1,74 @@
+@use '../../design/Styles/tokens' as *;
+
+.currencies {
+  display: flex;
+  gap: $space-currency-list-gap;
+  align-items: center;
+}
+
+.currency {
+  display: inline-flex;
+  align-items: center;
+  padding: $space-currency-chip-block $space-currency-chip-inline;
+  border-radius: $radius-pill;
+  border: 1px solid var(--border-glass);
+  background: $surface-currency-chip;
+  color: var(--color-text-secondary);
+  font-size: $font-size-currency;
+  font-weight: 600;
+  letter-spacing: $tracking-currency;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur($effect-control-backdrop-blur);
+  transition: all $motion-standard ease;
+  box-shadow: $shadow-currency-chip;
+}
+
+.currency:hover {
+  transform: translateY($layout-currency-chip-hover-lift);
+}
+
+.gold {
+  box-shadow: $shadow-currency-chip-gold;
+}
+
+.gold:hover {
+  border-color: var(--color-market-gold);
+  color: var(--color-market-gold);
+  box-shadow: $shadow-currency-chip-gold-hover;
+}
+
+.silver {
+  box-shadow: $shadow-currency-chip-silver;
+}
+
+.silver:hover {
+  border-color: var(--color-market-silver);
+  color: var(--color-market-silver);
+  box-shadow: $shadow-currency-chip-silver-hover;
+}
+
+.bitcoin {
+  box-shadow: $shadow-currency-chip-bitcoin;
+}
+
+.bitcoin:hover {
+  border-color: var(--color-market-bitcoin);
+  color: var(--color-market-bitcoin);
+  box-shadow: $shadow-currency-chip-bitcoin-hover;
+}
+
+@media (max-width: $layout-mobile-breakpoint) {
+  .currencies {
+    flex-wrap: nowrap;
+    gap: $space-currency-list-gap-mobile;
+    width: max-content;
+  }
+
+  .currency {
+    padding: $space-currency-chip-block-mobile $space-currency-chip-inline-mobile;
+    font-size: $font-size-currency-mobile;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}

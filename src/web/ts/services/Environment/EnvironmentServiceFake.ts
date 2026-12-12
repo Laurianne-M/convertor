@@ -1,4 +1,4 @@
-import type { EnvironmentService } from "./EnvironmentService";
+import { BuildMode, type EnvironmentService, type EnvironmentValues } from "./EnvironmentService";
 import { TEST_DATA } from "../../tests/TestData";
 
 /**
@@ -9,18 +9,19 @@ import { TEST_DATA } from "../../tests/TestData";
  */
 export class EnvironmentServiceFake implements EnvironmentService {
   /**
-   * The exchange rates API URL returned by this fake service.
+   * The environment values returned by this fake service.
    * Can be modified directly in tests.
    */
-  public exchangeRatesURL: string;
+  public environment: EnvironmentValues;
 
   constructor (
-    exchangeRatesURL: string = TEST_DATA.DEFAULT_EXCHANGE_RATES_URL
+    exchangeRatesURL: string = TEST_DATA.DEFAULT_EXCHANGE_RATES_URL,
+    buildMode: BuildMode = BuildMode.Test
   ) {
-    this.exchangeRatesURL = exchangeRatesURL;
+    this.environment = { exchangeRatesURL, buildMode };
   }
 
-  getExchangeRatesURL(): string {
-    return this.exchangeRatesURL;
+  getEnvironment(): EnvironmentValues {
+    return this.environment;
   }
 }

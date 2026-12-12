@@ -1,27 +1,28 @@
 import { describe, test, expect } from "vitest";
 import { EnvironmentServiceFake } from "../EnvironmentServiceFake";
+import { BuildMode } from "../EnvironmentService";
 import { TEST_DATA } from "../../../tests/TestData";
 
 describe("EnvironmentServiceFake", () => {
-  test("returns the default fake exchange rates URL", () => {
+  test("returns default fake environment values", () => {
     const fakeService = new EnvironmentServiceFake();
-    const expectedURL = TEST_DATA.DEFAULT_EXCHANGE_RATES_URL;
-    const actualURL = fakeService.getExchangeRatesURL();
 
-    expect(actualURL).toBe(expectedURL);
+    expect(fakeService.getEnvironment()).toEqual({
+      exchangeRatesURL: TEST_DATA.DEFAULT_EXCHANGE_RATES_URL,
+      buildMode: BuildMode.Test
+    });
   });
 
-  test("allows overriding the exchange rates URL", () => {
+  test("allows overriding the exchange rates URL and build mode", () => {
     const customURL = "https://custom-api.example.com/v1/latest";
-    const fakeServiceWithConstructor = new EnvironmentServiceFake(customURL);
-    const actualConstructorURL = fakeServiceWithConstructor.getExchangeRatesURL();
+    const fakeService = new EnvironmentServiceFake(customURL, BuildMode.Prod);
 
-    expect(actualConstructorURL).toBe(customURL);
+    expect(fakeService.getEnvironment()).toEqual({
+      exchangeRatesURL: customURL,
+      buildMode: BuildMode.Prod
+    });
 
-    const fakeServiceWithProperty = new EnvironmentServiceFake();
-    fakeServiceWithProperty.exchangeRatesURL = customURL;
-    const actualPropertyURL = fakeServiceWithProperty.getExchangeRatesURL();
-    
-    expect(actualPropertyURL).toBe(customURL);
+    fakeService.environment.exchangeRatesURL = "https://updated-api.example.com";
+    expect(fakeService.getEnvironment().exchangeRatesURL).toBe("https://updated-api.example.com");
   });
 });

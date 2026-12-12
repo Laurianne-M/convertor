@@ -1,7 +1,6 @@
-import { AppConstants } from "../../constants";
-import stringsEn from "../../../locales/strings.en.json";
-import stringsFr from "../../../locales/strings.fr.json";
-import stringsEs from "../../../locales/strings.es.json";
+import stringsEn from "../../strings/strings.en.json";
+import stringsFr from "../../strings/strings.fr.json";
+import stringsEs from "../../strings/strings.es.json";
 import type { LocalizationService } from "./LocalizationService";
 import { StringKey } from "./LocalizationService";
 
@@ -14,21 +13,26 @@ const strings: Record<string, Strings> = {
 };
 
 export class LocalizationServiceImpl implements LocalizationService {
+  private static readonly LOCALE = {
+    langKey: "lang",
+    default: "en"
+  };
+
   setLocale(lang: string): void {
-    localStorage.setItem(AppConstants.LOCALE.langKey, lang);
+    localStorage.setItem(LocalizationServiceImpl.LOCALE.langKey, lang);
   }
 
   getLocale(): string {
     try {
-      const storedLanguage = localStorage.getItem(AppConstants.LOCALE.langKey);
+      const storedLanguage = localStorage.getItem(LocalizationServiceImpl.LOCALE.langKey);
       if (storedLanguage) return storedLanguage;
 
       const navigatorLanguage = navigator.language;
-      if (!navigatorLanguage) return AppConstants.LOCALE.default;
+      if (!navigatorLanguage) return LocalizationServiceImpl.LOCALE.default;
 
-      return navigatorLanguage.split('-')[0] ?? AppConstants.LOCALE.default;
+      return navigatorLanguage.split('-')[0] ?? LocalizationServiceImpl.LOCALE.default;
     } catch {
-      return AppConstants.LOCALE.default;
+      return LocalizationServiceImpl.LOCALE.default;
     }
   }
 

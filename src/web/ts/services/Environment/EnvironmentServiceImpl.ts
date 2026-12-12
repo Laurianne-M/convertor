@@ -1,4 +1,9 @@
-import type { EnvironmentService, EnvironmentServiceDependencies } from "./EnvironmentService";
+import {
+  resolveBuildMode,
+  type EnvironmentService,
+  type EnvironmentServiceDependencies,
+  type EnvironmentValues
+} from "./EnvironmentService";
 
 /**
  * Implementation of the EnvironmentService interface.
@@ -8,6 +13,7 @@ export class EnvironmentServiceImpl implements EnvironmentService {
   private readonly exchangeRatesBaseURL: string; 
   private readonly exchangeRatesAPIKey: string;
   private readonly dependencies: EnvironmentServiceDependencies;
+  private readonly environment: EnvironmentValues;
 
   constructor(dependencies: EnvironmentServiceDependencies) {
     this.dependencies = dependencies;
@@ -18,6 +24,10 @@ export class EnvironmentServiceImpl implements EnvironmentService {
 
     this.exchangeRatesBaseURL = this.readAPIURL();
     this.exchangeRatesAPIKey = this.readAPIKey();
+    this.environment = {
+      exchangeRatesURL: this.createExchangeRatesURL(),
+      buildMode: resolveBuildMode(import.meta.env.MODE)
+    };
 
     logger.debug('[EnvironmentService] Environment initialization successful.');
   }
@@ -57,9 +67,13 @@ export class EnvironmentServiceImpl implements EnvironmentService {
     return exchangeRatesAPIKey;
   }
 
-  getExchangeRatesURL(): string {
+  private createExchangeRatesURL(): string {
     const cleanBaseUrl = this.exchangeRatesBaseURL.replace(/\/$/, '');
     const params = new URLSearchParams({ access_key: this.exchangeRatesAPIKey });
     return `${cleanBaseUrl}/v1/latest?${params.toString()}`;
+  }
+
+  getEnvironment(): EnvironmentValues {
+    return this.environment;
   }
 }
