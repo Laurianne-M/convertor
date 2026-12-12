@@ -1,7 +1,8 @@
 import type { Currency } from "../../features/homepage/homepage.types.js";
+import styles from "./CurrencyField.module.scss";
 
 type CurrencyFieldProps = {
-  className: "base-currency" | "desired-currency";
+  variant: "baseCurrency" | "desiredCurrency";
   inputId: string;
   selectId: string;
   amount: string;
@@ -13,7 +14,7 @@ type CurrencyFieldProps = {
 };
 
 export function CurrencyField({
-  className,
+  variant,
   inputId,
   selectId,
   amount,
@@ -24,9 +25,9 @@ export function CurrencyField({
   amountLabel
 }: CurrencyFieldProps) {
   return (
-    <div className={className}>
+    <div className={styles[variant]}>
       <input
-        className="amount"
+        className={`${styles.amount} ${styles.input}`}
         autoComplete="off"
         placeholder="Amount"
         type="number"
@@ -36,7 +37,7 @@ export function CurrencyField({
         onChange={event => onAmountChange(event.currentTarget.value)}
       />
       <select
-        className="amount"
+        className={`${styles.amount} ${styles.currencySelect}`}
         id={selectId}
         aria-label={`${amountLabel} currency`}
         value={currency}

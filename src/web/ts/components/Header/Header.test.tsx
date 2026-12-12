@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Header } from "./Header.js";
+import styles from "./Header.module.scss";
 
 describe("Header", () => {
   test("renders market items and forwards language changes", () => {
@@ -14,7 +15,7 @@ describe("Header", () => {
       />
     );
 
-    expect(markup).toContain("<header>");
+    expect(markup).toContain(`<header class="${styles.header}">`);
     expect(markup).toContain("id=\"gold\"");
     expect(markup).toContain("id=\"langSelect\"");
   });

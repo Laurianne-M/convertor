@@ -1,15 +1,16 @@
 import { CurrencyField } from "../CurrencyField/CurrencyField.js";
 import { SwapButton } from "../SwapButton/SwapButton.js";
 import type { CurrencyConverterModel } from "../../hooks/useCurrencyConverter/useCurrencyConverter.js";
+import styles from "./Converter.module.scss";
 
 type ConverterProps = CurrencyConverterModel;
 
 export function Converter(props: ConverterProps) {
   return (
-    <div className="conversion-container">
-      <div className="container">
+    <div className={styles.conversionContainer}>
+      <div className={styles.converter}>
         <CurrencyField
-          className="base-currency"
+          variant="baseCurrency"
           inputId="amountFromFirstInput"
           selectId="baseCurrency"
           amount={props.amountFrom}
@@ -21,7 +22,7 @@ export function Converter(props: ConverterProps) {
         />
         <SwapButton />
         <CurrencyField
-          className="desired-currency"
+          variant="desiredCurrency"
           inputId="amountFromSecondInput"
           selectId="desiredCurrency"
           amount={props.amountTo}

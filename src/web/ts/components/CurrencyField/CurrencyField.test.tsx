@@ -1,12 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CurrencyField } from "./CurrencyField.js";
+import styles from "./CurrencyField.module.scss";
 
 describe("CurrencyField", () => {
   test("renders the amount input and currency select in the requested row", () => {
     const markup = renderToStaticMarkup(
       <CurrencyField
-        className="base-currency"
+        variant="baseCurrency"
         inputId="amountFromFirstInput"
         selectId="baseCurrency"
         amount="1"
@@ -18,7 +19,8 @@ describe("CurrencyField", () => {
       />
     );
 
-    expect(markup).toContain("class=\"base-currency\"");
+    expect(markup).toContain(`class="${styles.baseCurrency}"`);
+    expect(markup).toContain(`class="${styles.amount} ${styles.input}"`);
     expect(markup).toContain("id=\"amountFromFirstInput\"");
     expect(markup).toContain("type=\"number\"");
     expect(markup).toContain("autoComplete=\"off\"");

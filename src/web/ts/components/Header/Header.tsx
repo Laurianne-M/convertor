@@ -1,6 +1,7 @@
 import type { LanguageOption, UIStringItem } from "../../features/homepage/homepage.types.js";
 import { LanguageSelector } from "../LanguageSelector/LanguageSelector.js";
 import { LiveCurrencies } from "../LiveCurrencies/LiveCurrencies.js";
+import styles from "./Header.module.scss";
 
 type HeaderProps = {
   liveCurrencies: UIStringItem[];
@@ -16,8 +17,8 @@ export function Header({
   onLanguageChange
 }: HeaderProps) {
   return (
-    <header>
-      <div className="live-currencies">
+    <header className={styles.header}>
+      <div className={styles.liveCurrencies}>
         <LiveCurrencies currencies={liveCurrencies} />
       </div>
       <LanguageSelector

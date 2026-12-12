@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LanguageSelector } from "./LanguageSelector.js";
+import styles from "./LanguageSelector.module.scss";
 
 describe("LanguageSelector", () => {
   test("renders available languages and reports the selected language", () => {
@@ -16,7 +17,7 @@ describe("LanguageSelector", () => {
       />
     );
 
-    expect(markup).toContain("class=\"lang-selector\"");
+    expect(markup).toContain(`class="${styles.selector}"`);
     expect(markup).toContain("🇺🇸 English");
     expect(markup).toContain("🇫🇷 French");
     expect(markup).toContain("selected");

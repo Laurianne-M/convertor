@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Converter } from "./Converter.js";
+import styles from "./Converter.module.scss";
 
 describe("Converter", () => {
   test("composes the two currency fields with a swap control", () => {
@@ -20,10 +21,11 @@ describe("Converter", () => {
       />
     );
 
-    expect(markup).toContain("class=\"conversion-container\"");
+    expect(markup).toContain(`class="${styles.conversionContainer}"`);
+    expect(markup).toContain(`class="${styles.converter}"`);
     expect(markup).toContain("id=\"amountFromFirstInput\"");
     expect(markup).toContain("id=\"baseCurrency\"");
-    expect(markup).toContain("class=\"swap-btn\"");
+    expect(markup).toContain("swap_vert");
     expect(markup).toContain("id=\"amountFromSecondInput\"");
     expect(markup).toContain("id=\"desiredCurrency\"");
   });

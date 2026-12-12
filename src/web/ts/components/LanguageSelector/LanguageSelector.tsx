@@ -1,4 +1,5 @@
 import type { LanguageOption } from "../../features/homepage/homepage.types.js";
+import styles from "./LanguageSelector.module.scss";
 
 type LanguageSelectorProps = {
   languages: LanguageOption[];
@@ -12,9 +13,9 @@ export function LanguageSelector({
   onLanguageChange
 }: LanguageSelectorProps) {
   return (
-    <div className="lang-selector" id="langSelector">
+    <div className={styles.selector} id="langSelector">
       <select
-        className="lang-select"
+        className={styles.select}
         id="langSelect"
         value={selectedLanguage}
         onChange={event => onLanguageChange(event.currentTarget.value)}
