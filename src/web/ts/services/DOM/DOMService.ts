@@ -1,4 +1,4 @@
-import type { Currency } from "../../features/homepage/homepage.types";
+import type { Currency } from "../../models/Currency";
 
 /**
  * Provides a unified interface for interacting with the DOM.

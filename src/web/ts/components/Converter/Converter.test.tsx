@@ -1,24 +1,17 @@
 import { describe, expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { CurrencyConverterProvider } from "../../contexts/CurrencyConverter/CurrencyConverterContext.js";
+import { ServiceContainerFake } from "../../services/ServiceContainer/ServiceContainerFake.js";
 import { Converter } from "./Converter.js";
 import styles from "./Converter.module.scss";
 
 describe("Converter", () => {
   test("composes the two currency fields with a swap control", () => {
+    const container = new ServiceContainerFake();
     const markup = renderToStaticMarkup(
-      <Converter
-        currencies={[{ code: "USD", name: "United States Dollar" }]}
-        baseCurrency="USD"
-        desiredCurrency="USD"
-        amountFrom="1"
-        amountTo="1"
-        liveCurrencies={[]}
-        error={null}
-        onBaseCurrencyChange={() => undefined}
-        onDesiredCurrencyChange={() => undefined}
-        onAmountFromChange={() => undefined}
-        onAmountToChange={() => undefined}
-      />
+      <CurrencyConverterProvider container={container} initialLiveCurrencies={[]}>
+        <Converter />
+      </CurrencyConverterProvider>
     );
 
     expect(markup).toContain(`class="${styles.conversionContainer}"`);

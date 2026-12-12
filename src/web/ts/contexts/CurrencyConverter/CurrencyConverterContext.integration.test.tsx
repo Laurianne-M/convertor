@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { act } from "react";
 import { AppConstants } from "../../constants.js";
 import { Converter } from "../../components/Converter/Converter.js";
+import { CurrencyConverterProvider } from "./CurrencyConverterContext.js";
 import { ServiceContainerFake } from "../../services/ServiceContainer/ServiceContainerFake.js";
 import { renderReact } from "../../tests/renderReact.js";
-import { useCurrencyConverter } from "./useCurrencyConverter.js";
 
 const liveCurrencies = [
   { id: "gold", label: "Gold:" },
@@ -12,7 +12,7 @@ const liveCurrencies = [
   { id: "btc", label: "Bitcoin:" }
 ];
 
-describe("useCurrencyConverter", () => {
+describe("CurrencyConverterContext", () => {
   let container: ServiceContainerFake;
 
   beforeEach(() => {
@@ -20,12 +20,11 @@ describe("useCurrencyConverter", () => {
   });
 
   function ConverterHarness() {
-    const model = useCurrencyConverter({
-      container,
-      initialLiveCurrencies: liveCurrencies
-    });
-
-    return <Converter {...model} />;
+    return (
+      <CurrencyConverterProvider container={container} initialLiveCurrencies={liveCurrencies}>
+        <Converter />
+      </CurrencyConverterProvider>
+    );
   }
 
   function setValue(element: HTMLInputElement | HTMLSelectElement, value: string): void {

@@ -1,8 +1,8 @@
 import type { LocalizationService } from './services/Localization/LocalizationService';
 import { StringKey } from './services/Localization/LocalizationService';
+import type { Currency } from "./models/Currency.js";
 
 type Metal = Record<string, string>
-type Currency = { code: string; name: string };
 
 export class AppConstants {
   static readonly currencyCodes = {

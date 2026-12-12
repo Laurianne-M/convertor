@@ -1,4 +1,4 @@
-import type { UIStringItem } from "../../features/homepage/homepage.types.js";
+import type { UIStringItem } from "../../models/UIStringItem.js";
 import styles from "./LiveCurrencies.module.scss";
 
 type LiveCurrenciesProps = {

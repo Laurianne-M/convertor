@@ -1,5 +1,5 @@
 import type { DOMService } from "./DOMService";
-import type { Currency } from "../../features/homepage/homepage.types";
+import type { Currency } from "../../models/Currency";
 
 /**
  * Fake implementation of DOMService, used in tests.

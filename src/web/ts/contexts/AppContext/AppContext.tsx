@@ -1,0 +1,34 @@
+import type { ReactNode } from "react";
+import type { ServiceContainer } from "../../services/ServiceContainer/ServiceContainer.js";
+import { CurrencyConverterProvider } from "../CurrencyConverter/CurrencyConverterContext.js";
+import { useLocalizationContext, LocalizationProvider } from "../Localization/LocalizationContext.js";
+
+type AppContextProps = {
+  container: ServiceContainer;
+  children: ReactNode;
+};
+
+type AppContextProvidersProps = Pick<AppContextProps, "container" | "children">;
+
+function AppContextProviders({ container, children }: AppContextProvidersProps) {
+  const { uiStrings } = useLocalizationContext();
+
+  return (
+    <CurrencyConverterProvider
+      container={container}
+      initialLiveCurrencies={uiStrings.liveCurrencies}
+    >
+      {children}
+    </CurrencyConverterProvider>
+  );
+}
+
+export function AppContext({ container, children }: AppContextProps) {
+  return (
+    <LocalizationProvider localization={container.localization}>
+      <AppContextProviders container={container}>
+        {children}
+      </AppContextProviders>
+    </LocalizationProvider>
+  );
+}

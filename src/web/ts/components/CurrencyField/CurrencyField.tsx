@@ -1,4 +1,4 @@
-import type { Currency } from "../../features/homepage/homepage.types.js";
+import type { Currency } from "../../models/Currency.js";
 import styles from "./CurrencyField.module.scss";
 
 type CurrencyFieldProps = {

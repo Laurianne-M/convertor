@@ -1,17 +1,20 @@
-@use 'tokens' as *;
+@use '../../styles/tokens' as *;
 
-body::before,
-body::after {
-  content: '';
+.background {
   position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glow {
+  position: absolute;
   border-radius: $layout-swap-orb-radius;
   filter: blur($effect-background-glow-blur);
-  pointer-events: none;
-  z-index: 0;
   animation: drift $motion-background-drift-duration ease-in-out infinite alternate;
 }
 
-body::before {
+.primaryGlow {
   width: $layout-background-glow-primary-size;
   height: $layout-background-glow-primary-size;
   background: radial-gradient(circle, $color-background-glow-primary 0%, transparent $effect-background-gradient-radius);
@@ -19,7 +22,7 @@ body::before {
   left: $layout-background-glow-primary-left;
 }
 
-body::after {
+.secondaryGlow {
   width: $layout-background-glow-secondary-size;
   height: $layout-background-glow-secondary-size;
   background: radial-gradient(circle, $color-background-glow-secondary 0%, transparent $effect-background-gradient-radius);

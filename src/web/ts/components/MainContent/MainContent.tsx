@@ -1,20 +1,22 @@
-import type { UIStringItem } from "../../features/homepage/homepage.types.js";
 import type { ReactNode } from "react";
+import { useCurrencyConverterContext } from "../../contexts/CurrencyConverter/CurrencyConverterContext.js";
+import { useLocalizationContext } from "../../contexts/Localization/LocalizationContext.js";
 import styles from "./MainContent.module.scss";
 
 type MainContentProps = {
-  subtitle: UIStringItem[];
-  error: string | null;
   children: ReactNode;
 };
 
-export function MainContent({ subtitle, error, children }: MainContentProps) {
+export function MainContent({ children }: MainContentProps) {
+  const { error } = useCurrencyConverterContext();
+  const { uiStrings } = useLocalizationContext();
+
   return (
     <main className={styles.main}>
       {children}
       {error && <p role="alert">{error}</p>}
       <h1 className={styles.title} id="subtitleContainer">
-        {subtitle.map(({ id, label }) => (
+        {uiStrings.subtitle.map(({ id, label }) => (
           <span id={id} key={id}>
             {label}
           </span>

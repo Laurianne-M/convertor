@@ -1,11 +1,10 @@
 import { CurrencyField } from "../CurrencyField/CurrencyField.js";
 import { SwapButton } from "../SwapButton/SwapButton.js";
-import type { CurrencyConverterModel } from "../../hooks/useCurrencyConverter/useCurrencyConverter.js";
+import { useCurrencyConverterContext } from "../../contexts/CurrencyConverter/CurrencyConverterContext.js";
 import styles from "./Converter.module.scss";
 
-type ConverterProps = CurrencyConverterModel;
-
-export function Converter(props: ConverterProps) {
+export function Converter() {
+  const currencyConverter = useCurrencyConverterContext();
   return (
     <div className={styles.conversionContainer}>
       <div className={styles.converter}>
@@ -13,11 +12,11 @@ export function Converter(props: ConverterProps) {
           variant="baseCurrency"
           inputId="amountFromFirstInput"
           selectId="baseCurrency"
-          amount={props.amountFrom}
-          currency={props.baseCurrency}
-          currencies={props.currencies}
-          onAmountChange={props.onAmountFromChange}
-          onCurrencyChange={props.onBaseCurrencyChange}
+          amount={currencyConverter.amountFrom}
+          currency={currencyConverter.baseCurrency}
+          currencies={currencyConverter.currencies}
+          onAmountChange={currencyConverter.onAmountFromChange}
+          onCurrencyChange={currencyConverter.onBaseCurrencyChange}
           amountLabel="Base amount"
         />
         <SwapButton />
@@ -25,11 +24,11 @@ export function Converter(props: ConverterProps) {
           variant="desiredCurrency"
           inputId="amountFromSecondInput"
           selectId="desiredCurrency"
-          amount={props.amountTo}
-          currency={props.desiredCurrency}
-          currencies={props.currencies}
-          onAmountChange={props.onAmountToChange}
-          onCurrencyChange={props.onDesiredCurrencyChange}
+          amount={currencyConverter.amountTo}
+          currency={currencyConverter.desiredCurrency}
+          currencies={currencyConverter.currencies}
+          onAmountChange={currencyConverter.onAmountToChange}
+          onCurrencyChange={currencyConverter.onDesiredCurrencyChange}
           amountLabel="Desired amount"
         />
       </div>

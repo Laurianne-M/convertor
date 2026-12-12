@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import {
   convertCurrency,
   formatLiveCurrencies
-} from "./homepage.js";
+} from "./CurrencyConverterContext.js";
 import { ServiceContainerFake } from "../../services/ServiceContainer/ServiceContainerFake.js";
-import type { ConvertOperation } from "./homepage.types.js";
+import type { ConvertOperation } from "../../models/ConvertOperation.js";
 
 const conversionCases: Array<{ operation: ConvertOperation; expected: number }> = [
   {
@@ -59,7 +59,7 @@ const conversionCases: Array<{ operation: ConvertOperation; expected: number }> 
   }
 ];
 
-describe("homepage conversion helpers", () => {
+describe("currency conversion helpers", () => {
   let container: ServiceContainerFake;
 
   beforeEach(() => {

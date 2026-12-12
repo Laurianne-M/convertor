@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppConstants } from "../../constants.js";
-import { useHomepage } from "../../features/homepage/homepage.js";
+import type { Currency } from "../../models/Currency.js";
+import type { ConvertOperation } from "../../models/ConvertOperation.js";
+import type { UIStringItem } from "../../models/UIStringItem.js";
 import { StringKey } from "../../services/Localization/LocalizationService.js";
 import type { ExchangeRates } from "../../services/ExchangeRate/ExchangeRateService.js";
+import type { LoggerService } from "../../services/Logger/LoggerService.js";
 import type { ServiceContainer } from "../../services/ServiceContainer/ServiceContainer.js";
-import type { Currency, UIStringItem } from "../../features/homepage/homepage.types.js";
 
 type UseCurrencyConverterOptions = {
   container: ServiceContainer;
@@ -27,16 +29,82 @@ export type CurrencyConverterModel = {
   onAmountToChange: (amount: string) => void;
 };
 
+export function convertCurrency({
+  amount,
+  fromSelectBaseCurrency,
+  toSelectDesiredCurrency,
+  rates,
+  base
+}: ConvertOperation): number {
+  if (fromSelectBaseCurrency === toSelectDesiredCurrency) return amount;
+
+  if (fromSelectBaseCurrency !== base) {
+    if (!rates[fromSelectBaseCurrency] || rates[fromSelectBaseCurrency] === 0) {
+      return 0;
+    }
+  }
+
+  const amountInBase = fromSelectBaseCurrency === base
+    ? amount
+    : amount / (rates[fromSelectBaseCurrency] ?? 1);
+
+  if (toSelectDesiredCurrency !== base && !rates[toSelectDesiredCurrency]) {
+    return 0;
+  }
+
+  return toSelectDesiredCurrency === base
+    ? amountInBase
+    : amountInBase * (rates[toSelectDesiredCurrency] ?? 1);
+}
+
+export function formatLiveCurrencies(
+  currencies: UIStringItem[],
+  rates: Record<string, number>,
+  logger: LoggerService
+): UIStringItem[] {
+  const usdRate = rates[AppConstants.currencyCodes.USD];
+  if (!usdRate) throw new Error("USD rate is missing or zero");
+
+  return currencies.map(currency => {
+    const symbol = AppConstants.metalCode[currency.id];
+    if (!symbol) return currency;
+
+    const metalRate = rates[symbol];
+    if (!metalRate) {
+      logger.warn(AppConstants.NAVBAR_ERROR);
+      window.alert(AppConstants.NAVBAR_ERROR);
+      return currency;
+    }
+
+    const formattedPrice = (usdRate / metalRate).toLocaleString(undefined, {
+      maximumFractionDigits: 2
+    });
+    const metalName = currency.label.split(":")[0];
+
+    return {
+      ...currency,
+      label: `${metalName}: $${formattedPrice}`
+    };
+  });
+}
+
+type CurrencyConverterProviderProps = {
+  container: ServiceContainer;
+  initialLiveCurrencies: UIStringItem[];
+  children: ReactNode;
+};
+
+const CurrencyConverterContext = createContext<CurrencyConverterModel | undefined>(undefined);
+
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export function useCurrencyConverter({
+function useCurrencyConverter({
   container,
   initialLiveCurrencies
 }: UseCurrencyConverterOptions): CurrencyConverterModel {
   const { localization, logger, exchangeRateService } = container;
-  const homepage = useHomepage({ logger });
   const currencies = useMemo(
     () => Object.values(AppConstants.getCurrencies(localization)),
     [localization]
@@ -58,9 +126,10 @@ export function useCurrencyConverter({
     const loadRates = async (): Promise<void> => {
       try {
         const loadedRates = await exchangeRateService.loadRates();
-        const marketPrices = homepage.formatLiveCurrencies(
+        const marketPrices = formatLiveCurrencies(
           initialLiveCurrencies,
-          loadedRates.rates
+          loadedRates.rates,
+          logger
         );
         if (!active) return;
 
@@ -77,14 +146,14 @@ export function useCurrencyConverter({
     return () => {
       active = false;
     };
-  }, [exchangeRateService, homepage.formatLiveCurrencies, initialLiveCurrencies, logger]);
+  }, [exchangeRateService, initialLiveCurrencies, logger]);
 
   useEffect(() => {
     if (!rates || Number.parseFloat(amountFrom) < 0) return;
 
     const isBaseEdited = editedSide.current === "base";
     const amount = Number.parseFloat(isBaseEdited ? amountFrom : amountTo) || 0;
-    const result = homepage.convert({
+    const result = convertCurrency({
       amount,
       fromSelectBaseCurrency: isBaseEdited ? baseCurrency : desiredCurrency,
       toSelectDesiredCurrency: isBaseEdited ? desiredCurrency : baseCurrency,
@@ -97,7 +166,7 @@ export function useCurrencyConverter({
     } else {
       setAmountFrom(result);
     }
-  }, [amountFrom, amountTo, baseCurrency, desiredCurrency, homepage.convert, rates]);
+  }, [amountFrom, amountTo, baseCurrency, desiredCurrency, rates]);
 
   const showNegativeAmountAlert = (): void => {
     window.alert(localization.t(StringKey.window_alert_negative_number));
@@ -140,4 +209,27 @@ export function useCurrencyConverter({
     onAmountFromChange,
     onAmountToChange
   };
+}
+
+export function CurrencyConverterProvider({
+  container,
+  initialLiveCurrencies,
+  children
+}: CurrencyConverterProviderProps) {
+  const currencyConverter = useCurrencyConverter({ container, initialLiveCurrencies });
+
+  return (
+    <CurrencyConverterContext.Provider value={currencyConverter}>
+      {children}
+    </CurrencyConverterContext.Provider>
+  );
+}
+
+export function useCurrencyConverterContext(): CurrencyConverterModel {
+  const currencyConverter = useContext(CurrencyConverterContext);
+  if (!currencyConverter) {
+    throw new Error("useCurrencyConverterContext must be used within a CurrencyConverterProvider");
+  }
+
+  return currencyConverter;
 }
