@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AppConstants } from "../../../constants.js";
 import { ServiceContainerFake } from "../../../services/ServiceContainer/ServiceContainerFake.js";
 import {
   CurrencyConverterProvider,
@@ -15,12 +14,11 @@ function CurrencyConverterConsumer() {
 describe("CurrencyConverterContext", () => {
   test("provides the converter state to descendants", () => {
     const container = new ServiceContainerFake();
-    const initialLiveCurrencies = AppConstants.getUIStrings(container.localization).liveCurrencies;
     const markup = renderToStaticMarkup(
       <CurrencyConverterProvider
         container={container}
         locale={container.localization.getLocale()}
-        initialLiveCurrencies={initialLiveCurrencies}
+        initialLiveCurrencies={[]}
       >
         <CurrencyConverterConsumer />
       </CurrencyConverterProvider>

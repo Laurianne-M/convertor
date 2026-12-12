@@ -1,5 +1,10 @@
-import type { LanguageOption } from "../../../models/LanguageOption.js";
+import type { UIStringItem } from "../../../models/UIStringItem.js";
 import styles from "./LanguageSelector.module.scss";
+
+interface LanguageOption extends UIStringItem {
+  flag: string;
+  active: boolean;
+}
 
 type LanguageSelectorProps = {
   languages: LanguageOption[];
