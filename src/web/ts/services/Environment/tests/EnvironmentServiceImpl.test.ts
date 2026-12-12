@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { EnvironmentServiceImpl } from "../EnvironmentServiceImpl";
+import { BuildMode, resolveBuildMode } from "../EnvironmentService";
 import { LoggerServiceFake } from "../../Logger/LoggerServiceFake";
 import { TEST_DATA } from "../../../tests/TestData";
 
@@ -12,16 +13,29 @@ describe('EnvironmentServiceImpl', () => {
     logger = new LoggerServiceFake();
   });
 
-  test('instantiates successfully with a valid URL and API key', () => {
+  test('exposes the computed URL and build mode with valid environment variables', () => {
     vi.stubEnv("VITE_API_URL", TEST_DATA.VALID_API_BASE_URL);
     vi.stubEnv("VITE_EXCHANGE_RATES_API_KEY", TEST_DATA.VALID_API_KEY);
 
     const service = new EnvironmentServiceImpl({ logger });
+    expect(service.getEnvironment()).toEqual({
+      exchangeRatesURL: TEST_DATA.DEFAULT_EXCHANGE_RATES_URL,
+      buildMode: BuildMode.Test
+    });
+  });
 
-    const actualURL = service.getExchangeRatesURL();
-    const expectedURL = TEST_DATA.DEFAULT_EXCHANGE_RATES_URL;
+  test.each([
+    ["dev", BuildMode.Dev],
+    ["development", BuildMode.Dev],
+    ["prod", BuildMode.Prod],
+    ["production", BuildMode.Prod],
+    ["test", BuildMode.Test]
+  ])('converts the "%s" mode to its enum case', (mode, expectedMode) => {
+    expect(resolveBuildMode(mode)).toBe(expectedMode);
+  });
 
-    expect(actualURL).toBe(expectedURL);
+  test('throws for an unsupported build mode', () => {
+    expect(() => resolveBuildMode("staging")).toThrow("Unsupported build mode: staging");
   });
 
   test('throws an error when VITE_API_URL is missing', () => {

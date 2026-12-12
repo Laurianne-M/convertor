@@ -1,0 +1,38 @@
+@use '../../../styles/tokens' as *;
+
+.conversionContainer {
+  width: 100%;
+  max-width: $layout-converter-max-width;
+  order: 0;
+}
+
+.converter {
+  background: var(--surface-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: $radius-card;
+  padding: $space-card-block $space-card-inline;
+  backdrop-filter: blur($effect-card-backdrop-blur);
+  box-shadow: $shadow-converter-card;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.converter::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: $effect-card-highlight-height;
+  background: linear-gradient(90deg, transparent, $color-currency-card-highlight, transparent);
+}
+
+@media (max-width: $layout-mobile-breakpoint) {
+  .converter {
+    padding: $space-card-block-mobile $space-card-inline-mobile;
+    border-radius: $radius-card-mobile;
+  }
+}

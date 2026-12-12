@@ -1,13 +1,13 @@
 import { createRoot } from "react-dom/client";
-import { App } from "./components/App/App.js";
+import { HomePage } from "./components/pages/HomePage/HomePage.js";
 import { ServiceContainerImpl } from "./services/ServiceContainer/ServiceContainerImpl.js";
 
-export function main(): void {
+function main(): void {
   const container = new ServiceContainerImpl();
   const appRoot = document.getElementById("app");
   if (!appRoot) throw new Error("App root element is missing");
 
-  createRoot(appRoot).render(<App container={container} />);
+  createRoot(appRoot).render(<HomePage container={container} />);
 }
 
 main();

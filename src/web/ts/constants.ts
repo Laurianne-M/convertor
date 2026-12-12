@@ -57,10 +57,6 @@ export class AppConstants {
     btc: "BTC"
   };
 
-  static readonly documentEvents = {
-    input: "input",
-    change: "change"
-  };
 
   static getUIStrings(localization: LocalizationService) {
     return {
@@ -77,8 +73,7 @@ export class AppConstants {
         { id: 'en', label: localization.t(StringKey.lang_en), flag: '🇺🇸', active: true },
         { id: 'fr', label: localization.t(StringKey.lang_fr), flag: '🇫🇷', active: false },
         { id: 'es', label: localization.t(StringKey.lang_es), flag: '🇪🇸', active: false }
-      ],
-      navBarError: "an error occured while charging the navbar"
+      ]
     }
   };
 
@@ -94,7 +89,6 @@ export class AppConstants {
     default: 'en'
   }
 
-  static readonly RATES_LOADING = "Still waiting for rates";
   static readonly DAY_IN_MILLISECONDS = 60 * 60 * 24 * 1000;
 }
 

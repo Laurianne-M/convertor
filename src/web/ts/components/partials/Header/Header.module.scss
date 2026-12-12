@@ -1,0 +1,36 @@
+@use '../../../styles/tokens' as *;
+
+.header {
+  padding: $space-header-block $space-header-inline;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: $effect-header-border-width solid var(--border-glass);
+  backdrop-filter: blur($effect-header-backdrop-blur);
+  background: $surface-header-background;
+}
+
+.liveCurrencies {
+  display: flex;
+  align-items: center;
+  gap: $space-live-currency-gap;
+}
+
+@media (max-width: $layout-mobile-breakpoint) {
+  .header {
+    padding: $space-header-mobile;
+    flex-direction: column;
+    gap: $space-control-gap;
+  }
+
+  .liveCurrencies {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .liveCurrencies::-webkit-scrollbar {
+    display: none;
+  }
+}

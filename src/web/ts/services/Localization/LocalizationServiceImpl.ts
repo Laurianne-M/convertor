@@ -1,7 +1,7 @@
 import { AppConstants } from "../../constants";
-import stringsEn from "../../locales/strings.en.json";
-import stringsFr from "../../locales/strings.fr.json";
-import stringsEs from "../../locales/strings.es.json";
+import stringsEn from "../../strings/strings.en.json";
+import stringsFr from "../../strings/strings.fr.json";
+import stringsEs from "../../strings/strings.es.json";
 import type { LocalizationService } from "./LocalizationService";
 import { StringKey } from "./LocalizationService";
 
