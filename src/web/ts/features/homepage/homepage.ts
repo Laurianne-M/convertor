@@ -1,47 +1,11 @@
 import { AppConstants} from '../../constants.js'
 import type { LoggerService } from '../../services/Logger/LoggerService.js';
-import type { ConvertOperation, RatesResponse, UIStringItem } from './homepage.types.js';
+import type { ConvertOperation, RatesResponse } from './homepage.types.js';
 import type { LocalizationService } from '../../services/Localization/LocalizationService.js';
 import { StringKey } from '../../services/Localization/LocalizationService.js';
 
-
-
-export function populateContainer(container: HTMLElement, uiString: UIStringItem[]): void {
-  uiString.forEach(({ id, label }: {id: string; label: string}) => {
-    const a = document.createElement('a');
-    a.id = id;
-    a.textContent = label;
-    container.appendChild(a);
-  });
-}
-
 export function populateTitle(title: string): void {
   document.title = title; 
-}
-
-export function populateLangSelector(
-  languages: {
-    id: string,
-    label: string,
-    flag: string,
-    active: boolean
-  }[],
-  onLangChange: (lang: string) => void,
-  localization: LocalizationService
-): void {
-  const select = document.getElementById('langSelect') as HTMLSelectElement;
-  const currentLocale = localization.getLocale();
-
-  languages.forEach(({ id, label, flag, active} ) => {
-    const option = document.createElement('option'); 
-    option.value = id;
-    option.textContent = `${flag} ${label}`;
-    option.selected = active;
-    select.appendChild(option);
-  });
-
-  select.value = currentLocale; // set the select to the current locale
-  select.onchange = () => onLangChange(select.value);
 }
 
 export function populateLiveNavbar({ rates, logger }: { rates: Record<string, number>, logger: LoggerService }) {

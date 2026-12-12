@@ -2,10 +2,9 @@ import {
   populateLiveNavbar,
   updateLock,
   updateAmount,
-  populateContainer,
-  populateTitle,
-  populateLangSelector
+  populateTitle
 } from "./features/homepage/homepage.js";
+import { App } from "./components/App.js";
 
 import {
   AppConstants,
@@ -18,8 +17,6 @@ export const setupHomepage = async (
   container: ServiceContainer,
   baseCurrencySelect: HTMLSelectElement,
   desiredCurrencySelect: HTMLSelectElement,
-  liveCurrenciesContainer: HTMLElement,
-  subtitleContainer: HTMLElement,
   amountFromFirstCurrencyInput: HTMLInputElement,
   amountFromSecondCurrencyInput: HTMLInputElement
 ) => {
@@ -27,19 +24,7 @@ export const setupHomepage = async (
   container.dom.populateSelect(desiredCurrencySelect, AppConstants.getCurrencies(container.localization));
   
   const data = await container.exchangeRateService.loadRates();
-  const uiStrings = AppConstants.getUIStrings(container.localization);
-  const subtitle = uiStrings.subtitle;
-  const liveCurrencies = uiStrings.liveCurrencies;
-  const title = uiStrings.title;
-
-  populateContainer(liveCurrenciesContainer, liveCurrencies); 
-  populateContainer(subtitleContainer, subtitle);
-  populateTitle(title);
   populateLiveNavbar({ rates: data.rates, logger: container.logger });
-  populateLangSelector(uiStrings.language, (lang) => {
-    container.localization.setLocale(lang);
-    location.reload();
-  }, container.localization)
 
   amountFromFirstCurrencyInput.value = "1";
   desiredCurrencySelect.value = 'EUR';
@@ -122,27 +107,37 @@ export const setupHomepage = async (
 
 export const main = async () => {
   const container = new ServiceContainerImpl;
+  const uiStrings = AppConstants.getUIStrings(container.localization);
+  const appRoot = document.getElementById("app");
+  if (!appRoot) throw new Error("App root element is missing");
+
+  appRoot.replaceChildren(App({
+    liveCurrencies: uiStrings.liveCurrencies,
+    subtitle: uiStrings.subtitle,
+    languages: uiStrings.language,
+    selectedLanguage: container.localization.getLocale(),
+    onLanguageChange: (lang) => {
+      container.localization.setLocale(lang);
+      location.reload();
+    }
+  }));
+  populateTitle(uiStrings.title);
+
   const baseCurrencySelect = container.dom.getBaseCurrencySelect();
   const desiredCurrencySelect = container.dom.getDesiredCurrencySelect();
-  const liveCurrenciesContainer = container.dom.getLiveCurrenciesContainer();
-  const subtitleContainer = container.dom.getSubtitleContainer();
   const amountFromFirstCurrencyInput = container.dom.getFirstInputAmount();
   const amountFromSecondCurrencyInput = container.dom.getSecondInputAmount();
 
   if (
     baseCurrencySelect &&
     desiredCurrencySelect &&
-    liveCurrenciesContainer &&
-    subtitleContainer &&
     amountFromFirstCurrencyInput &&
     amountFromSecondCurrencyInput
   ) {
-      setupHomepage(
+      await setupHomepage(
         container,
         baseCurrencySelect,
         desiredCurrencySelect,
-        liveCurrenciesContainer,
-        subtitleContainer,
         amountFromFirstCurrencyInput,
         amountFromSecondCurrencyInput
       )

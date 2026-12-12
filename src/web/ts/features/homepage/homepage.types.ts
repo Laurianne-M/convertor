@@ -20,3 +20,8 @@ export interface UIStringItem {
   id: string;
   label: string;
 }
+
+export interface LanguageOption extends UIStringItem {
+  flag: string;
+  active: boolean;
+}
