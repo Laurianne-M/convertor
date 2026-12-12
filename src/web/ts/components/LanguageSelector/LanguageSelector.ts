@@ -1,4 +1,4 @@
-import type { LanguageOption } from "../features/homepage/homepage.types.js";
+import type { LanguageOption } from "../../features/homepage/homepage.types.js";
 
 type LanguageSelectorProps = {
   languages: LanguageOption[];

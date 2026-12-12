@@ -2,6 +2,6 @@
 @use 'fonts';
 @use 'base';
 @use 'background';
-@use 'header';
-@use 'converter';
+@use '../ts/components/Header/header';
+@use '../ts/components/Converter/converter';
 @use 'footer';

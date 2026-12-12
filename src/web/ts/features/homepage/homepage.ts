@@ -1,129 +1,136 @@
-import { AppConstants} from '../../constants.js'
-import type { LoggerService } from '../../services/Logger/LoggerService.js';
-import type { ConvertOperation, RatesResponse } from './homepage.types.js';
-import type { LocalizationService } from '../../services/Localization/LocalizationService.js';
-import { StringKey } from '../../services/Localization/LocalizationService.js';
+import { AppConstants } from "../../constants.js";
+import type { LoggerService } from "../../services/Logger/LoggerService.js";
+import type { ConvertOperation, RatesResponse } from "./homepage.types.js";
+import type { LocalizationService } from "../../services/Localization/LocalizationService.js";
+import { StringKey } from "../../services/Localization/LocalizationService.js";
 
-export function populateTitle(title: string): void {
-  document.title = title; 
-}
-
-export function populateLiveNavbar({ rates, logger }: { rates: Record<string, number>, logger: LoggerService }) {
-  const usdRate = rates[AppConstants.currencyCodes.USD];
-  if (!usdRate) throw new Error('USD rate is missing or zero');
-
-  Object.keys(AppConstants.metalCode).forEach(id => {
-    const select = document.getElementById(id);
-    if (!select) return;
-
-    const symbol = AppConstants.metalCode[id];
-    if (!symbol) return;
-    const metalRate = rates[symbol] ?? 0;
-
-    if (metalRate !== undefined && metalRate !== 0) {
-      const price = usdRate / metalRate;
-      const formattedPrice = price.toLocaleString(undefined, {
-        maximumFractionDigits: 2
-      });
-
-      const metalName = select.textContent?.split(":")[0]
-      select.textContent = `${metalName}: $${formattedPrice}`;
-
-    } else {
-          logger.warn(AppConstants.NAVBAR_ERROR);
-          window.alert(AppConstants.NAVBAR_ERROR);
-    };
-  });
+export type UseHomepageOptions = {
+  logger: LoggerService;
+  localization: LocalizationService;
 };
 
-export const convert = (operation: ConvertOperation) => {
-  const {
-    amount,
-    fromSelectBaseCurrency,
-    toSelectDesiredCurrency,
-    rates,
-    base
-  } = operation;
+export type UpdateAmountOptions = {
+  data: RatesResponse | null;
+  amountFromFirstCurrencyInput: HTMLInputElement;
+  amountFromSecondCurrencyInput: HTMLInputElement;
+  reverse?: boolean;
+  fromCurrency: string;
+  toCurrency: string;
+};
 
-  if (fromSelectBaseCurrency === toSelectDesiredCurrency) return amount;
+export type HomepageHook = {
+  populateTitle: (title: string) => void;
+  populateLiveNavbar: (rates: Record<string, number>) => void;
+  convert: (operation: ConvertOperation) => number;
+  updateAmount: (options: UpdateAmountOptions) => Promise<void>;
+};
 
-  // convert to base first
-  if (fromSelectBaseCurrency !== base) {
-    if (!rates[fromSelectBaseCurrency] || rates[fromSelectBaseCurrency] === 0) {
+export function useHomepage({ logger, localization }: UseHomepageOptions): HomepageHook {
+  const populateTitle = (title: string): void => {
+    document.title = title;
+  };
+
+  const populateLiveNavbar = (rates: Record<string, number>): void => {
+    const usdRate = rates[AppConstants.currencyCodes.USD];
+    if (!usdRate) throw new Error("USD rate is missing or zero");
+
+    Object.keys(AppConstants.metalCode).forEach(id => {
+      const element = document.getElementById(id);
+      if (!element) return;
+
+      const symbol = AppConstants.metalCode[id];
+      if (!symbol) return;
+      const metalRate = rates[symbol] ?? 0;
+
+      if (metalRate !== undefined && metalRate !== 0) {
+        const price = usdRate / metalRate;
+        const formattedPrice = price.toLocaleString(undefined, {
+          maximumFractionDigits: 2
+        });
+
+        const metalName = element.textContent?.split(":")[0];
+        element.textContent = `${metalName}: $${formattedPrice}`;
+      } else {
+        logger.warn(AppConstants.NAVBAR_ERROR);
+        window.alert(AppConstants.NAVBAR_ERROR);
+      }
+    });
+  };
+
+  const convert = (operation: ConvertOperation): number => {
+    const {
+      amount,
+      fromSelectBaseCurrency,
+      toSelectDesiredCurrency,
+      rates,
+      base
+    } = operation;
+
+    if (fromSelectBaseCurrency === toSelectDesiredCurrency) return amount;
+
+    if (fromSelectBaseCurrency !== base) {
+      if (!rates[fromSelectBaseCurrency] || rates[fromSelectBaseCurrency] === 0) {
+        return 0;
+      }
+    }
+
+    const amountInBase = fromSelectBaseCurrency === base
+      ? amount
+      : amount / (rates[fromSelectBaseCurrency] ?? 1);
+
+    if (toSelectDesiredCurrency !== base && !rates[toSelectDesiredCurrency]) {
       return 0;
     }
-  }
 
-  const amountInBase = fromSelectBaseCurrency === base
-    ? amount
-    : amount / (rates[fromSelectBaseCurrency] ?? 1);
+    return toSelectDesiredCurrency === base
+      ? amountInBase
+      : amountInBase * (rates[toSelectDesiredCurrency] ?? 1);
+  };
 
-  // convert base → target
-  if (toSelectDesiredCurrency !== base && !rates[toSelectDesiredCurrency]) {
-    return 0;
-  }
-
-  return toSelectDesiredCurrency === base
-    ? amountInBase
-    : amountInBase * (rates[toSelectDesiredCurrency] ?? 1);
-};
-
-  export async function updateAmount(
-    data: RatesResponse | null,
-    amountFromFirstCurrencyInput: HTMLInputElement,
-    amountFromSecondCurrencyInput: HTMLInputElement,
+  const updateAmount = async ({
+    data,
+    amountFromFirstCurrencyInput,
+    amountFromSecondCurrencyInput,
     reverse = false,
-    fromCurrency: string,
-    toCurrency: string,
-    logger: LoggerService,
-    localization: LocalizationService
-  ) {
-    // Safety check: Make sure data and data.rates actually exist
+    fromCurrency,
+    toCurrency
+  }: UpdateAmountOptions): Promise<void> => {
     if (!data || !data.rates) {
       logger.warn(AppConstants.RATES_LOADING);
       return;
     }
 
-    const firstInputValue = parseFloat(amountFromFirstCurrencyInput.value)
-    const secondInputValue = parseFloat(amountFromSecondCurrencyInput.value)
+    const firstInputValue = parseFloat(amountFromFirstCurrencyInput.value);
+    const secondInputValue = parseFloat(amountFromSecondCurrencyInput.value);
 
     if (firstInputValue < 0) {
       window.alert(localization.t(StringKey.window_alert_negative_number));
       return;
     }
 
-    // Determine values based on whether we are updating from the first or second input
     const amount = (reverse ? secondInputValue : firstInputValue) || 0;
-    const fromSelectBaseCurrency = reverse ? toCurrency : fromCurrency
-    const toSelectDesiredCurrency = reverse ? fromCurrency : toCurrency
+    const fromSelectBaseCurrency = reverse ? toCurrency : fromCurrency;
+    const toSelectDesiredCurrency = reverse ? fromCurrency : toCurrency;
 
     const result = convert({
-      amount: amount,
-      fromSelectBaseCurrency: fromSelectBaseCurrency,
-      toSelectDesiredCurrency: toSelectDesiredCurrency,
+      amount,
+      fromSelectBaseCurrency,
+      toSelectDesiredCurrency,
       rates: data.rates,
       base: data.base
     });
 
     const inputToUpdate = reverse
       ? amountFromFirstCurrencyInput
-      : amountFromSecondCurrencyInput
+      : amountFromSecondCurrencyInput;
 
-    inputToUpdate.value = result.toFixed(2)
+    inputToUpdate.value = result.toFixed(2);
   };
 
-let isUpdating = false;
-
-export const resetUpdateLock = () => isUpdating = false;
-
-export const updateLock = async (action: () => Promise<unknown>) => {
-  if (isUpdating) return;
-  
-  isUpdating = true;
-
-  try {
-    await action();
-  } finally {
-    isUpdating = false;
-  }
-};
+  return {
+    populateTitle,
+    populateLiveNavbar,
+    convert,
+    updateAmount
+  };
+}

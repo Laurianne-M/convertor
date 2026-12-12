@@ -1,4 +1,4 @@
-import type { UIStringItem } from "../features/homepage/homepage.types.js";
+import type { UIStringItem } from "../../features/homepage/homepage.types.js";
 
 type LiveCurrenciesProps = {
   currencies: UIStringItem[];

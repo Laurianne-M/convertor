@@ -1,5 +1,5 @@
-import { CurrencyField } from "./CurrencyField.js";
-import { SwapButton } from "./SwapButton.js";
+import { CurrencyField } from "../CurrencyField/CurrencyField.js";
+import { SwapButton } from "../SwapButton/SwapButton.js";
 
 export function Converter(): HTMLElement {
   const conversionContainer = document.createElement("div");

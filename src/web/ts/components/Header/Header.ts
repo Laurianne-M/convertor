@@ -1,6 +1,6 @@
-import type { LanguageOption, UIStringItem } from "../features/homepage/homepage.types.js";
-import { LanguageSelector } from "./LanguageSelector.js";
-import { LiveCurrencies } from "./LiveCurrencies.js";
+import type { LanguageOption, UIStringItem } from "../../features/homepage/homepage.types.js";
+import { LanguageSelector } from "../LanguageSelector/LanguageSelector.js";
+import { LiveCurrencies } from "../LiveCurrencies/LiveCurrencies.js";
 
 type HeaderProps = {
   liveCurrencies: UIStringItem[];

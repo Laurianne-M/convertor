@@ -1,5 +1,5 @@
-import type { UIStringItem } from "../features/homepage/homepage.types.js";
-import { Converter } from "./Converter.js";
+import type { UIStringItem } from "../../features/homepage/homepage.types.js";
+import { Converter } from "../Converter/Converter.js";
 
 type MainContentProps = {
   subtitle: UIStringItem[];

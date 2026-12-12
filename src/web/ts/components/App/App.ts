@@ -1,6 +1,6 @@
-import type { LanguageOption, UIStringItem } from "../features/homepage/homepage.types.js";
-import { Header } from "./Header.js";
-import { MainContent } from "./MainContent.js";
+import type { LanguageOption, UIStringItem } from "../../features/homepage/homepage.types.js";
+import { Header } from "../Header/Header.js";
+import { MainContent } from "../MainContent/MainContent.js";
 
 export type AppProps = {
   liveCurrencies: UIStringItem[];

@@ -6,13 +6,7 @@ import {
   beforeEach
 } from "vitest";
 
-import {
-  populateLiveNavbar,
-  convert,
-  updateAmount,
-  updateLock,
-  resetUpdateLock
-} from "./homepage";
+import { useHomepage } from "./homepage";
 
 import { ServiceContainerFake } from "../../services/ServiceContainer/ServiceContainerFake";
 import type { ExchangeRates } from "../../services/ExchangeRate/ExchangeRateService";
@@ -20,35 +14,39 @@ import { StringKey } from "../../services/Localization/LocalizationService";
 
 
 
-describe("logic", () => {
+describe("useHomepage", () => {
   let container: ServiceContainerFake;
   let logger: typeof container.logger;
+  let homepage: ReturnType<typeof useHomepage>;
 
   beforeEach(() => {
-    resetUpdateLock();
     container = new ServiceContainerFake();
     logger = container.logger;
+    homepage = useHomepage({ logger, localization: container.localization });
+  });
+
+  test("sets the document title", () => {
+    homepage.populateTitle("Currency Converter");
+
+    expect(document.title).toBe("Currency Converter");
   });
 
   test('populateLiveNavbar exits if their is no valid currency ID', () => {
     document.body.innerHTML = '';
 
-    const result = populateLiveNavbar({
-      rates: {
-        USD: 1.09,
-        BTC: 0.000015,
-        XAU: 0.00047,
-        XAG: 0.038,
-        CAD: 1.01
-      },
-      logger
+    const result = homepage.populateLiveNavbar({
+      USD: 1.09,
+      BTC: 0.000015,
+      XAU: 0.00047,
+      XAG: 0.038,
+      CAD: 1.01
     });
 
     expect(result).toBeUndefined();
   });
 
   test('populateLiveNavbar exits if USD rate is equal to 0 or undefined', () => {
-    const response = () => populateLiveNavbar({ rates: { USD: 0 }, logger });
+    const response = () => homepage.populateLiveNavbar({ USD: 0 });
 
     expect(response).toThrow('USD rate is missing or zero');
   });
@@ -57,7 +55,7 @@ describe("logic", () => {
     const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => { });
     document.body.innerHTML = '<span id="btc"></span>';
 
-    populateLiveNavbar({ rates: { BTC: 0, USD: 1.09 }, logger });
+    homepage.populateLiveNavbar({ BTC: 0, USD: 1.09 });
 
     expect(alertSpy).toHaveBeenCalledTimes(1);
     expect(alertSpy).toBeCalledWith('an error occured while charging the navbar');
@@ -67,7 +65,7 @@ describe("logic", () => {
     const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => { });
     document.body.innerHTML = '<span id="btc"></span>';
 
-    populateLiveNavbar({ rates: { USD: 1.09 }, logger });
+    homepage.populateLiveNavbar({ USD: 1.09 });
 
     expect(alertSpy).toHaveBeenCalledTimes(1);
     expect(alertSpy).toBeCalledWith('an error occured while charging the navbar');
@@ -76,13 +74,11 @@ describe("logic", () => {
   test('populateLiveNavbar return the price of each asset in USD if IDs exist and are not 0/undefined', () => {
     document.body.innerHTML = '<span id="btc">BTC:</span>';
 
-    populateLiveNavbar({
-      rates: {
-        USD: 1.09,
-        BTC: 0.000015,
-        XAU: 0.00047,
-        XAG: 0.038
-      }, logger
+    homepage.populateLiveNavbar({
+      USD: 1.09,
+      BTC: 0.000015,
+      XAU: 0.00047,
+      XAG: 0.038
     });
 
     const btcElement = document.getElementById('btc')
@@ -103,7 +99,7 @@ describe("logic", () => {
       },
       base: 'EUR'
     };
-    const result = convert(operation);
+    const result = homepage.convert(operation);
 
     expect(result).toBe(operation.amount);
   });
@@ -120,7 +116,7 @@ describe("logic", () => {
       base: 'EUR'
     };
 
-    const result = convert(operation);
+    const result = homepage.convert(operation);
 
     expect(result).toBe(0);
   });
@@ -139,7 +135,7 @@ describe("logic", () => {
 
     const amountInBase = operation.amount / operation.rates.CAD
 
-    const result = convert(operation);
+    const result = homepage.convert(operation);
 
     expect(result).toBe(amountInBase);
   });
@@ -155,7 +151,7 @@ describe("logic", () => {
       base: 'EUR'
     };
 
-    const result = convert(operation);
+    const result = homepage.convert(operation);
 
     expect(result).toBe(750);
   });
@@ -172,7 +168,7 @@ describe("logic", () => {
       base: 'EUR'
     };
 
-    const result = convert(operation);
+    const result = homepage.convert(operation);
 
     expect(result).toBe(50);
   });
@@ -184,7 +180,13 @@ describe("logic", () => {
     const secondInput = { value: '' } as unknown as HTMLInputElement;
     const data = await container.exchangeRateService.loadRates();
 
-    await updateAmount(data, firstInput, secondInput, false, 'EUR', 'USD', logger, container.localization);
+    await homepage.updateAmount({
+      data,
+      amountFromFirstCurrencyInput: firstInput,
+      amountFromSecondCurrencyInput: secondInput,
+      fromCurrency: 'EUR',
+      toCurrency: 'USD'
+    });
 
     expect(alertSpy).toHaveBeenCalled();
 
@@ -198,7 +200,13 @@ describe("logic", () => {
     const secondInput = { value: '' } as unknown as HTMLInputElement;
     const data = await container.exchangeRateService.loadRates();
 
-    await updateAmount(data, firstInput, secondInput, false, 'EUR', 'USD', logger, container.localization);
+    await homepage.updateAmount({
+      data,
+      amountFromFirstCurrencyInput: firstInput,
+      amountFromSecondCurrencyInput: secondInput,
+      fromCurrency: 'EUR',
+      toCurrency: 'USD'
+    });
 
     expect(secondInput.value).toBe('110.00');
   });
@@ -208,7 +216,14 @@ describe("logic", () => {
     const secondInput = { value: 110 } as unknown as HTMLInputElement;
     const data = await container.exchangeRateService.loadRates();
 
-    await updateAmount(data, firstInput, secondInput, true, 'EUR', 'USD', logger, container.localization);
+    await homepage.updateAmount({
+      data,
+      amountFromFirstCurrencyInput: firstInput,
+      amountFromSecondCurrencyInput: secondInput,
+      reverse: true,
+      fromCurrency: 'EUR',
+      toCurrency: 'USD'
+    });
 
     expect(firstInput.value).toBe('100.00');
   });
@@ -225,49 +240,15 @@ describe("logic", () => {
       // expected — loadRates is set to fail for this test
     }
 
-    await updateAmount(data, firstInput, secondInput, true, 'EUR', 'USD', logger, container.localization);
+    await homepage.updateAmount({
+      data,
+      amountFromFirstCurrencyInput: firstInput,
+      amountFromSecondCurrencyInput: secondInput,
+      reverse: true,
+      fromCurrency: 'EUR',
+      toCurrency: 'USD'
+    });
 
     expect(firstInput.value).toBe('');
-  });
-
-  test('updateLock called updateAmount when unlocked', async () => {
-    const updateAmount = vi.fn();
-
-    await updateLock(updateAmount);
-
-    expect(updateAmount).toHaveBeenCalledTimes(1);
-  });
-
-  test('updateLock block every other call while running', async () => {
-    const updateAmount = vi.fn();
-
-    const slowUpdateAmount = async () => new Promise(
-      resolve => setTimeout(resolve, 100)
-    );
-
-    updateLock(slowUpdateAmount); // start of a slow function
-    await updateLock(updateAmount); // try to run immediately after
-
-    expect(updateAmount).not.toHaveBeenCalled();
-  });
-
-  test('updateLock unlock when the function finishes', async () => {
-    const updateAmount = vi.fn();
-
-    await updateLock(updateAmount);
-    await updateLock(updateAmount);
-
-    expect(updateAmount).toHaveBeenCalledTimes(2);
-  });
-
-  test('updateLock unlock if the function throw an error', async () => {
-    const updateAmount = vi.fn();
-    try {
-      await updateLock(() => { throw new Error('an issue occur'); });
-    } catch {
-      // Intentionally caught
-    }
-    await updateLock(updateAmount);
-    expect(updateAmount).toHaveBeenCalledTimes(1);
   });
 });
