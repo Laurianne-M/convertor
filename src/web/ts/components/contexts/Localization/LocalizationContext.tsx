@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { LocalizationService } from "../../../services/Localization/LocalizationService.js";
 import { StringKey } from "../../../services/Localization/LocalizationService.js";
+import { useServiceContext } from "../Service/ServiceContext.js";
 
 function getUIStrings(localization: LocalizationService) {
   return {
@@ -22,23 +23,19 @@ function getUIStrings(localization: LocalizationService) {
 }
 
 type LocalizationContextValue = {
-  localization: LocalizationService;
   locale: string;
   uiStrings: ReturnType<typeof getUIStrings>;
   changeLocale: (locale: string) => void;
 };
 
 type LocalizationProviderProps = {
-  localization: LocalizationService;
   children: ReactNode;
 };
 
 const LocalizationContext = createContext<LocalizationContextValue | undefined>(undefined);
 
-export function LocalizationProvider({
-  localization,
-  children
-}: LocalizationProviderProps) {
+export function LocalizationProvider({ children }: LocalizationProviderProps) {
+  const { localization } = useServiceContext();
   const [locale, setLocale] = useState(() => localization.getLocale());
   const changeLocale = useCallback((newLocale: string) => {
     localization.setLocale(newLocale);
@@ -49,8 +46,8 @@ export function LocalizationProvider({
     [localization, locale]
   );
   const value = useMemo(
-    () => ({ localization, locale, uiStrings, changeLocale }),
-    [localization, locale, uiStrings, changeLocale]
+    () => ({ locale, uiStrings, changeLocale }),
+    [locale, uiStrings, changeLocale]
   );
 
   return (

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { act } from "react";
 import { ServiceContainerFake } from "../../../services/ServiceContainer/ServiceContainerFake.js";
 import { renderReact } from "../../../tests/renderReact.js";
+import { ServiceProvider } from "../Service/ServiceContext.js";
 import {
   LocalizationProvider,
   useLocalizationContext
@@ -23,9 +24,11 @@ describe("LocalizationContext", () => {
   test("provides the localization service and translated UI strings", () => {
     const container = new ServiceContainerFake();
     const markup = renderToStaticMarkup(
-      <LocalizationProvider localization={container.localization}>
-        <LocalizationConsumer />
-      </LocalizationProvider>
+      <ServiceProvider container={container}>
+        <LocalizationProvider>
+          <LocalizationConsumer />
+        </LocalizationProvider>
+      </ServiceProvider>
     );
 
     expect(markup).toContain("<span>en:website_title</span>");
@@ -40,9 +43,11 @@ describe("LocalizationContext", () => {
   test("updates the locale and UI strings without remounting", async () => {
     const container = new ServiceContainerFake();
     const rendered = await renderReact(
-      <LocalizationProvider localization={container.localization}>
-        <LocaleChangeConsumer />
-      </LocalizationProvider>
+      <ServiceProvider container={container}>
+        <LocalizationProvider>
+          <LocaleChangeConsumer />
+        </LocalizationProvider>
+      </ServiceProvider>
     );
     const button = rendered.container.querySelector("button");
 

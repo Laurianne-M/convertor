@@ -30,7 +30,7 @@ export function AppContext({ container, children }: AppContextProps) {
   return (
     <ServiceProvider container={container}>
       <EnvironmentProvider>
-        <LocalizationProvider localization={container.localization}>
+        <LocalizationProvider>
           <AppContextProviders container={container}>
             {children}
           </AppContextProviders>
