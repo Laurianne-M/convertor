@@ -1,5 +1,5 @@
 /**
- * Represents exchange rate data relative to a single base currency.
+ * Exchange rate data relative to a single base currency.
  */
 export interface ExchangeRates {
   /**

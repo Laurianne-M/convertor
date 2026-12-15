@@ -1,4 +1,4 @@
-.PHONY: build
+.PHONY: build build-shared install
 
 BUILD_MODE ?= prod
 ENV_FILE = ./.env
@@ -10,7 +10,7 @@ generate-env-v1:
 	echo "EXCHANGE_RATES_API_URL=$(EXCHANGE_RATES_API_URL)" >> $(ENV_FILE)
 
 validate-env-v1: generate-env-v1
-	npx tsx --env-file=$(ENV_FILE) ../shared/scripts/validate-env.ts path=$(ENV_FILE) EXCHANGE_RATES_API_KEY=string EXCHANGE_RATES_API_URL=url
+	npx tsx --env-file=$(ENV_FILE) ../scripts/validate-env.ts path=$(ENV_FILE) EXCHANGE_RATES_API_KEY=string EXCHANGE_RATES_API_URL=url
 
 # TODO - Delete versioning once the new env configuration is fully adopted
 generate-env-v2:
@@ -19,7 +19,7 @@ generate-env-v2:
 	echo "EXCHANGE_RATES_API_URL=$(EXCHANGE_RATES_API_URL)" >> $(ENV_FILE_V2)
 
 validate-env-v2: generate-env-v2
-	npx tsx --env-file=$(ENV_FILE_V2) ../shared/scripts/validate-env.ts path=$(ENV_FILE_V2) EXCHANGE_RATES_API_KEY=string EXCHANGE_RATES_API_URL=url
+	npx tsx --env-file=$(ENV_FILE_V2) ../scripts/validate-env.ts path=$(ENV_FILE_V2) EXCHANGE_RATES_API_KEY=string EXCHANGE_RATES_API_URL=url
 
 generate-env: generate-env-v1 generate-env-v2
 
@@ -28,10 +28,10 @@ validate-env: validate-env-v1 validate-env-v2
 lint:
 	npx eslint --ext .js,.ts .
 
-build: validate-env
+build: validate-env build-shared
 	npx tsc
 
-build-watch: validate-env
+build-watch: validate-env build-shared
 	npx tsc --watch
 
 serve: build
@@ -41,21 +41,16 @@ start: build
 	npx firebase functions:shell
 
 install:
-	npm ci
-	npm install -g firebase-tools
+	$(MAKE) -C .. install
 
 test: BUILD_MODE = test
-test: validate-env
+test: validate-env build-shared
 	npx vitest
 
-predeploy: lint build
+build-shared:
+	cd .. && npm run build --workspace=@convertor/shared
 
-deploy:
-	@if [ -z "$(FIREBASE_TOKEN)" ]; then \
-		echo "Error: FIREBASE_TOKEN is not set."; \
-		exit 1; \
-	fi
-	FIREBASE_TOKEN=$(FIREBASE_TOKEN) npx firebase deploy --only functions,firestore
+predeploy: lint build
 
 logs:
 	npx firebase functions:log

@@ -1,8 +1,7 @@
-import type { 
-  ExchangeRateService, 
-  ExchangeRates,
-  ExchangeRateAPIResponse 
-} from "./ExchangeRateService";
+import type {ExchangeRateService} from "./ExchangeRateService";
+import type {ExchangeRateAPIResponse} from
+  "@convertor/shared/model/ExchangeRateAPIResponse.js";
+import type {ExchangeRates} from "@convertor/shared/model/ExchangeRates.js";
 import type { TimeProviderServiceImpl } from "../TimeProvider/TImeProviderServiceImp";
 import { AppConstants } from "../../constants.js"
 import type { StorageService } from "../Storage/StorageService";
@@ -78,9 +77,13 @@ export class ExchangeRateServiceImp implements ExchangeRateService {
       };
     };
 
+    if (!("rates" in data.jsonData)) {
+      throw new Error("Exchange rate API response did not include rates");
+    }
+
     return {
       rates: data.jsonData.rates,
       base: data.jsonData.base,
-    }
+    };
   };
 };

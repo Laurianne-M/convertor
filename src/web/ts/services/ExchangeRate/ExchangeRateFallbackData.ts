@@ -1,8 +1,9 @@
-import type { ExchangeRateAPIResponse } from "./ExchangeRateService";
+import type {ExchangeRateSuccessResponse} from
+  "@convertor/shared/model/ExchangeRateSuccessResponse.js";
 import type { TimeProvider } from "../TimeProvider/TimeProviderService";
 import { AppConstants } from "../../constants";
 
-  export const fallbackData = (timeProvider: TimeProvider): ExchangeRateAPIResponse => ({
+  export const fallbackData = (timeProvider: TimeProvider): ExchangeRateSuccessResponse => ({
     success: true,
     timestamp: timeProvider.currentDate().getTime(),
     base: AppConstants.currencyCodes.EUR,

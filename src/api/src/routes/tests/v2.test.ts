@@ -2,7 +2,7 @@ import {beforeEach, describe, expect, test, vi} from "vitest";
 import {FieldPath} from "firebase-admin/firestore";
 import request from "supertest";
 import routes from "../routes.js";
-import {TestData} from "../../models/testing/TestData.js";
+import {TestData} from "@convertor/shared/model/testing/TestData.js";
 
 describe("Firestore-backed exchange-rate routes", () => {
   const read = vi.fn();

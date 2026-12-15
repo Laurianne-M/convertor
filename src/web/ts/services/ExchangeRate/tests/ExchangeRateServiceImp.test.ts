@@ -92,6 +92,20 @@ describe('exchangeRateService', () => {
     expect(result).toEqual(expect.objectContaining(localStorageData));
   });
 
+  test('throws when cached API data is an error response', async () => {
+    fakeTimeProvider.overrides.isOlderThan = false;
+    localStorage.set("data", {
+      jsonData: {
+        success: false,
+        error: { code: 401, type: "invalid_access_key" }
+      },
+      receivedAt: fakeTimeProvider.currentDate()
+    });
+
+    await expect(exchangeRateService.loadRates())
+      .rejects.toThrow("Exchange rate API response did not include rates");
+  });
+
   test('should fetch new data if data do not exist or are outdaded', async () => {
   fakeFetch = new FakeFetch({
     success: true,

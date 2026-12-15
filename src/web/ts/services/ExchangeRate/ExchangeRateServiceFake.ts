@@ -1,6 +1,7 @@
 import type { TimeProvider } from "../TimeProvider/TimeProviderService";
 import { fallbackData } from "./ExchangeRateFallbackData";
-import type { ExchangeRateService, ExchangeRates } from "./ExchangeRateService";
+import type {ExchangeRates} from "@convertor/shared/model/ExchangeRates.js";
+import type {ExchangeRateService} from "./ExchangeRateService";
 
 export const TEST_EXCHANGE_RATES_FAKE_OVERRIDES: ExchangeRateServiceFakeOverrides = {
   rates: {

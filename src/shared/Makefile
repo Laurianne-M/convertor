@@ -1,10 +1,10 @@
-.PHONY: test-unit
+.PHONY: build install
 
 install:
-	npm ci
+	$(MAKE) -C .. install
 
-test-unit: 
-	npx vitest
+build:
+	npm run build
 
 evaluate-workflow-status:
-	./scripts/evaluate-workflow-status.sh $(ARGS)
+	../scripts/evaluate-workflow-status.sh $(ARGS)

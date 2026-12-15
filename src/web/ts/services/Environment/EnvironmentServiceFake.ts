@@ -1,5 +1,5 @@
 import type { EnvironmentService } from "./EnvironmentService";
-import { TEST_DATA } from "../../tests/TestData";
+import { TestData } from "@convertor/shared/model/testing/TestData.js";
 
 /**
  * Fake implementation of {@link EnvironmentService} for unit testing.
@@ -15,7 +15,7 @@ export class EnvironmentServiceFake implements EnvironmentService {
   public exchangeRatesURL: string;
 
   constructor (
-    exchangeRatesURL: string = TEST_DATA.DEFAULT_EXCHANGE_RATES_URL
+    exchangeRatesURL: string = TestData.DEFAULT_EXCHANGE_RATES_URL
   ) {
     this.exchangeRatesURL = exchangeRatesURL;
   }

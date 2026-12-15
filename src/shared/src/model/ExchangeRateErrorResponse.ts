@@ -1,4 +1,4 @@
-import {ExchangeRateErrorDetail} from "./ExchangeRateErrorDetail.js";
+import type {ExchangeRateErrorDetail} from "./ExchangeRateErrorDetail.js";
 
 /** Response object returned when an exchange rate request fails. */
 export interface ExchangeRateErrorResponse {

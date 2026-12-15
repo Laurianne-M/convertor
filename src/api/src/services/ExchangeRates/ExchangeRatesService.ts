@@ -1,4 +1,5 @@
-import {ExchangeRateAPIResponse} from "../../models/ExchangeRateAPIResponse.js";
+import type {ExchangeRateAPIResponse} from
+  "@convertor/shared/model/ExchangeRateAPIResponse.js";
 
 export const EXCHANGE_RATES_COLLECTION = "exchangeRates";
 
