@@ -9,7 +9,7 @@
   },
   "functions": [
     {
-      "source": "src/api",
+      "source": "src",
       "codebase": "default",
       "disallowLegacyRuntimeConfig": true,
       "ignore": [
