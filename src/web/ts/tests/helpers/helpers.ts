@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 
+// TODO - https://github.com/Laurianne-M/convertor/issues/245
 export const loadPage = async ({ page }: { page: Page })  => {
-  await page.route('https://*api.exchangeratesapi.io/v1/latest**', async route => {
+  await page.route('**/v1/**', async route => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',

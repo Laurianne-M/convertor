@@ -7,6 +7,7 @@ import { StorageServiceFake } from "../../Storage/StorageServiceFake";
 import { LoggerServiceFake } from "../../Logger/LoggerServiceFake";
 import { FakeFetch, FakeErrorFetch } from "../FakeFetch";
 import { TimeProviderServiceFake } from "../../TimeProvider/TimeProviderServiceFake";
+import { EnvironmentServiceFake } from "../../Environment/EnvironmentServiceFake";
 
 const dom = new JSDOM('', { url: 'http://localhost' });
 global.localStorage = dom.window.localStorage;
@@ -26,6 +27,7 @@ const errorFetch = new FakeErrorFetch();
 
 const localStorage = new StorageServiceFake();
 const fakeLogger = new LoggerServiceFake();
+const fakeEnvironment = new EnvironmentServiceFake();
 
 describe('exchangeRateService', () => {
   let exchangeRateService: ExchangeRateServiceImpl;
@@ -44,6 +46,7 @@ describe('exchangeRateService', () => {
       timeProvider: fakeTimeProvider,
       storage: localStorage,
       logger: fakeLogger,
+      environment: fakeEnvironment,
     });
     localStorage.clear();
   });
@@ -120,6 +123,7 @@ describe('exchangeRateService', () => {
     timeProvider: fakeTimeProvider,
     storage: localStorage,
     logger: fakeLogger,
+    environment: fakeEnvironment,
   });
 
   const result = await exchangeRateService.loadRates();
@@ -136,7 +140,8 @@ describe('exchangeRateService', () => {
       fetch: limitFetch.fetch,
       timeProvider: fakeTimeProvider,
       storage: localStorage,
-      logger: fakeLogger
+      logger: fakeLogger,
+      environment: fakeEnvironment
     })
 
     await expect(exchangeRateService.loadRates())
@@ -148,7 +153,8 @@ describe('exchangeRateService', () => {
       fetch: errorFetch.fetch,
       timeProvider: fakeTimeProvider,
       storage: localStorage,
-      logger: fakeLogger
+      logger: fakeLogger,
+      environment: fakeEnvironment,
     });
 
     await expect(exchangeRateService.loadRates())
